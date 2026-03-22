@@ -1,0 +1,11 @@
+{
+  "name": "card_game",
+  "short_name": "card_game",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0F1923",
+  "theme_color": "#4FC3F7",
+  "description": "A card collecting game.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
