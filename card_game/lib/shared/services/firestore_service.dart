@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/card_model.dart';
 import '../models/card_template_model.dart';
+import '../models/event_model.dart';
 import '../models/item_model.dart';
 import '../models/listing_model.dart';
 import '../models/pack_model.dart';
@@ -153,6 +154,29 @@ class FirestoreService {
     return allDocs.values
         .map((doc) => ListingModel.fromFirestore(doc))
         .toList();
+  }
+
+  Stream<List<EventModel>> getActiveEventsStream() {
+    return _db
+        .collection('events')
+        .where('isActive', isEqualTo: true)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((doc) => EventModel.fromFirestore(doc))
+            .where((event) => event.endAt.isAfter(DateTime.now()))
+            .toList());
+  }
+
+  Stream<EventParticipantModel?> getEventParticipantStream(
+      String eventId, String userId) {
+    return _db
+        .collection('events')
+        .doc(eventId)
+        .collection('participants')
+        .doc(userId)
+        .snapshots()
+        .map((snap) =>
+            snap.exists ? EventParticipantModel.fromFirestore(snap) : null);
   }
 
   Future<List<ItemModel>> getItems() async {
