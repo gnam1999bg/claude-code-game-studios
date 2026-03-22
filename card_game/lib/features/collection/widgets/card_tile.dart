@@ -22,6 +22,7 @@ class CardTile extends StatelessWidget {
     final rarityColor = AppColors.rarityColor(card.rarity);
     final name = template?.name ?? 'Unknown';
     final imageUrl = template?.imageUrl ?? '';
+    final hasFrame = card.frameId != null && card.frameId!.isNotEmpty;
 
     return GestureDetector(
       onTap: onTap,
@@ -29,7 +30,19 @@ class CardTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: rarityColor, width: 2),
+          border: Border.all(
+            color: hasFrame ? AppColors.legendary : rarityColor,
+            width: hasFrame ? 3 : 2,
+          ),
+          boxShadow: hasFrame
+              ? [
+                  BoxShadow(
+                    color: AppColors.legendary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : null,
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -103,6 +116,21 @@ class CardTile extends StatelessWidget {
                 ),
               ],
             ),
+            // Frame indicator
+            if (hasFrame)
+              Positioned(
+                top: 4,
+                left: 4,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.crop_square,
+                      color: AppColors.legendary, size: 14),
+                ),
+              ),
             // Lock overlay
             if (card.isLocked)
               Positioned(

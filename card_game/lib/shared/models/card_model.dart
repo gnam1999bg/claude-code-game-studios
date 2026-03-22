@@ -9,6 +9,7 @@ class CardModel {
   final String obtainedFrom;
   final DateTime obtainedAt;
   final bool isLocked;
+  final String? frameId;
 
   const CardModel({
     required this.id,
@@ -19,6 +20,7 @@ class CardModel {
     required this.obtainedFrom,
     required this.obtainedAt,
     required this.isLocked,
+    this.frameId,
   });
 
   factory CardModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -33,6 +35,7 @@ class CardModel {
       obtainedAt:
           (data['obtainedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       isLocked: data['isLocked'] as bool? ?? false,
+      frameId: data['frameId'] as String?,
     );
   }
 
@@ -45,6 +48,7 @@ class CardModel {
       'obtainedFrom': obtainedFrom,
       'obtainedAt': Timestamp.fromDate(obtainedAt),
       'isLocked': isLocked,
+      if (frameId != null) 'frameId': frameId,
     };
   }
 
@@ -57,6 +61,7 @@ class CardModel {
     String? obtainedFrom,
     DateTime? obtainedAt,
     bool? isLocked,
+    String? frameId,
   }) {
     return CardModel(
       id: id ?? this.id,
@@ -67,6 +72,7 @@ class CardModel {
       obtainedFrom: obtainedFrom ?? this.obtainedFrom,
       obtainedAt: obtainedAt ?? this.obtainedAt,
       isLocked: isLocked ?? this.isLocked,
+      frameId: frameId ?? this.frameId,
     );
   }
 }
