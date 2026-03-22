@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import 'admin_provider.dart';
+import 'analytics_screen.dart';
 import 'card_review_screen.dart';
 import 'user_management_screen.dart';
 import 'transaction_log_screen.dart';
@@ -107,6 +108,18 @@ class AdminDashboardScreen extends ConsumerWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => const TransactionLogScreen(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _QuickLinkTile(
+            title: 'Analytics',
+            subtitle: 'DAU, revenue, engagement metrics',
+            icon: Icons.analytics,
+            color: AppColors.success,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const AnalyticsScreen(),
               ),
             ),
           ),
