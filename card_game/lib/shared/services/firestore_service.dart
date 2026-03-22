@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/card_model.dart';
 import '../models/card_template_model.dart';
 import '../models/event_model.dart';
+import '../models/frame_model.dart';
+import '../models/guild_model.dart';
 import '../models/item_model.dart';
 import '../models/listing_model.dart';
 import '../models/pack_model.dart';
 import '../models/pending_card_model.dart';
+import '../models/trade_model.dart';
 import '../models/user_model.dart';
 import '../providers/firebase_providers.dart';
 
@@ -185,5 +188,95 @@ class FirestoreService {
         .where('isActive', isEqualTo: true)
         .get();
     return snap.docs.map((doc) => ItemModel.fromFirestore(doc)).toList();
+  }
+
+  // --- Guilds ---
+
+  Stream<List<GuildModel>> getGuildsStream() {
+    return _db
+        .collection('guilds')
+        .orderBy('totalPower', descending: true)
+        .snapshots()
+        .map((snap) =>
+            snap.docs.map((doc) => GuildModel.fromFirestore(doc)).toList());
+  }
+
+  Stream<GuildModel?> getGuildStream(String guildId) {
+    return _db
+        .collection('guilds')
+        .doc(guildId)
+        .snapshots()
+        .map((snap) => snap.exists ? GuildModel.fromFirestore(snap) : null);
+  }
+
+  Stream<List<GuildMessageModel>> getGuildChatStream(String guildId) {
+    return _db
+        .collection('guilds')
+        .doc(guildId)
+        .collection('chat')
+        .orderBy('createdAt', descending: false)
+        .limitToLast(100)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((doc) => GuildMessageModel.fromFirestore(doc))
+            .toList());
+  }
+
+  Future<List<GuildModel>> searchGuilds(String query) async {
+    final snap = await _db
+        .collection('guilds')
+        .where('name', isGreaterThanOrEqualTo: query)
+        .where('name', isLessThanOrEqualTo: '$query\uf8ff')
+        .get();
+    return snap.docs.map((doc) => GuildModel.fromFirestore(doc)).toList();
+  }
+
+  // --- Trading ---
+
+  Stream<List<TradeOfferModel>> getPendingTradesStream(String userId) {
+    // Trades where user is sender or receiver and status is pending
+    return _db
+        .collection('tradeOffers')
+        .where('status', isEqualTo: 'pending')
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((doc) => TradeOfferModel.fromFirestore(doc))
+            .where((t) => t.senderId == userId || t.receiverId == userId)
+            .toList());
+  }
+
+  Future<List<Map<String, dynamic>>> searchUsers(String query) async {
+    final snap = await _db
+        .collection('users')
+        .where('displayName', isGreaterThanOrEqualTo: query)
+        .where('displayName', isLessThanOrEqualTo: '$query\uf8ff')
+        .limit(20)
+        .get();
+    return snap.docs.map((doc) {
+      final data = doc.data();
+      return {
+        'id': doc.id,
+        'displayName': data['displayName'] as String? ?? 'Unknown',
+      };
+    }).toList();
+  }
+
+  // --- Frames ---
+
+  Stream<List<FrameModel>> getFramesStream() {
+    return _db
+        .collection('cardFrames')
+        .snapshots()
+        .map((snap) =>
+            snap.docs.map((doc) => FrameModel.fromFirestore(doc)).toList());
+  }
+
+  Stream<List<String>> getOwnedFrameIdsStream(String userId) {
+    return _db
+        .collection('users')
+        .doc(userId)
+        .collection('ownedFrames')
+        .snapshots()
+        .map((snap) => snap.docs.map((doc) => doc.id).toList());
   }
 }
