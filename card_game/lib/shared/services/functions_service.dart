@@ -71,6 +71,13 @@ class DailyRewardResult {
   }
 }
 
+class BuyResult {
+  final String cardId;
+  final int pricePaid;
+
+  const BuyResult({required this.cardId, required this.pricePaid});
+}
+
 class FunctionsService {
   final FirebaseFunctions _functions;
 
@@ -141,6 +148,74 @@ class FunctionsService {
       throw FunctionsException(
         code: e.details?['code'] as String? ?? e.code,
         message: e.message ?? 'Failed to sell card',
+      );
+    }
+  }
+
+  Future<String> createCard({
+    required String name,
+    required String description,
+    required String imageBase64,
+  }) async {
+    try {
+      final result = await _functions.httpsCallable('createCard').call({
+        'name': name,
+        'description': description,
+        'imageBase64': imageBase64,
+      });
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return data['cardId'] as String;
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to create card',
+      );
+    }
+  }
+
+  Future<String> listCardForSale(String cardId, int price) async {
+    try {
+      final result = await _functions.httpsCallable('listCard').call({
+        'cardId': cardId,
+        'price': price,
+      });
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return data['listingId'] as String;
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to list card',
+      );
+    }
+  }
+
+  Future<BuyResult> buyCard(String listingId) async {
+    try {
+      final result = await _functions.httpsCallable('buyCard').call({
+        'listingId': listingId,
+      });
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return BuyResult(
+        cardId: data['cardId'] as String,
+        pricePaid: data['pricePaid'] as int,
+      );
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to buy card',
+      );
+    }
+  }
+
+  Future<void> cancelListing(String listingId) async {
+    try {
+      await _functions.httpsCallable('cancelListing').call({
+        'listingId': listingId,
+      });
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to cancel listing',
       );
     }
   }

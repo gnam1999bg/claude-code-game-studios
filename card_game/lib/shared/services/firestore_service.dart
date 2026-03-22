@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/card_model.dart';
 import '../models/card_template_model.dart';
 import '../models/item_model.dart';
+import '../models/listing_model.dart';
 import '../models/pack_model.dart';
+import '../models/pending_card_model.dart';
 import '../models/user_model.dart';
 import '../providers/firebase_providers.dart';
 
@@ -74,6 +76,83 @@ class FirestoreService {
         .map((snap) => snap.docs
             .map((doc) => InventoryItemModel.fromFirestore(doc))
             .toList());
+  }
+
+  Stream<List<PendingCardModel>> getPendingCardsStream(String userId) {
+    return _db
+        .collection('pendingCards')
+        .where('creatorId', isEqualTo: userId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((doc) => PendingCardModel.fromFirestore(doc))
+            .toList());
+  }
+
+  Stream<List<ListingModel>> getMarketplaceStream({String? rarity, String? sortBy}) {
+    Query<Map<String, dynamic>> query = _db
+        .collection('marketplace')
+        .where('status', isEqualTo: 'active');
+
+    if (rarity != null) {
+      query = query.where('cardRarity', isEqualTo: rarity);
+    }
+
+    switch (sortBy) {
+      case 'price_asc':
+        query = query.orderBy('price', descending: false);
+      case 'price_desc':
+        query = query.orderBy('price', descending: true);
+      case 'power':
+        query = query.orderBy('cardPower', descending: true);
+      case 'recent':
+      default:
+        query = query.orderBy('listedAt', descending: true);
+    }
+
+    return query.snapshots().map((snap) => snap.docs
+        .map((doc) => ListingModel.fromFirestore(doc))
+        .toList());
+  }
+
+  Stream<List<ListingModel>> getMyListingsStream(String userId) {
+    return _db
+        .collection('marketplace')
+        .where('sellerId', isEqualTo: userId)
+        .orderBy('listedAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map((doc) => ListingModel.fromFirestore(doc))
+            .toList());
+  }
+
+  Future<List<ListingModel>> searchListings(String query) async {
+    // Firestore doesn't support full-text search natively.
+    // We search by prefix on cardName for basic functionality.
+    final upperQuery = query.substring(0, 1).toUpperCase() + query.substring(1);
+    final snap = await _db
+        .collection('marketplace')
+        .where('status', isEqualTo: 'active')
+        .where('cardName', isGreaterThanOrEqualTo: query)
+        .where('cardName', isLessThanOrEqualTo: '$query\uf8ff')
+        .get();
+
+    // Also try capitalized version
+    final snap2 = await _db
+        .collection('marketplace')
+        .where('status', isEqualTo: 'active')
+        .where('cardName', isGreaterThanOrEqualTo: upperQuery)
+        .where('cardName', isLessThanOrEqualTo: '$upperQuery\uf8ff')
+        .get();
+
+    final allDocs = <String, DocumentSnapshot<Map<String, dynamic>>>{};
+    for (final doc in [...snap.docs, ...snap2.docs]) {
+      allDocs[doc.id] = doc;
+    }
+
+    return allDocs.values
+        .map((doc) => ListingModel.fromFirestore(doc))
+        .toList();
   }
 
   Future<List<ItemModel>> getItems() async {
