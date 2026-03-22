@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import 'card_detail_screen.dart';
@@ -22,6 +23,11 @@ class CollectionScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('My Collection ($ownedCount/$totalCount)'),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.go('/more/create-card'),
+        backgroundColor: AppColors.primary,
+        child: const Icon(Icons.add_photo_alternate, color: Colors.black),
       ),
       body: Column(
         children: [

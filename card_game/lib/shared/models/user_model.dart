@@ -12,6 +12,7 @@ class UserModel {
   final int dailyRewardStreak;
   final Map<String, int> pityCounter;
   final int dailyExtraUpgradesBought;
+  final String role;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -27,6 +28,7 @@ class UserModel {
     required this.dailyRewardStreak,
     required this.pityCounter,
     required this.dailyExtraUpgradesBought,
+    this.role = 'player',
     required this.createdAt,
     required this.updatedAt,
   });
@@ -51,6 +53,7 @@ class UserModel {
       ),
       dailyExtraUpgradesBought:
           data['dailyExtraUpgradesBought'] as int? ?? 0,
+      role: data['role'] as String? ?? 'player',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -72,6 +75,7 @@ class UserModel {
       'dailyRewardStreak': dailyRewardStreak,
       'pityCounter': pityCounter,
       'dailyExtraUpgradesBought': dailyExtraUpgradesBought,
+      'role': role,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
@@ -112,6 +116,7 @@ class UserModel {
     int? dailyRewardStreak,
     Map<String, int>? pityCounter,
     int? dailyExtraUpgradesBought,
+    String? role,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -129,6 +134,7 @@ class UserModel {
       pityCounter: pityCounter ?? this.pityCounter,
       dailyExtraUpgradesBought:
           dailyExtraUpgradesBought ?? this.dailyExtraUpgradesBought,
+      role: role ?? this.role,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

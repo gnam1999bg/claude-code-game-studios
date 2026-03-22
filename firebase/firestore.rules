@@ -42,5 +42,42 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow write: if false;
     }
+
+    // Pending cards: read if authenticated, write via Cloud Functions only
+    match /pendingCards/{cardId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Marketplace: read if authenticated, write via Cloud Functions only
+    match /marketplace/{listingId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Leaderboards: read if authenticated
+    match /leaderboards/{boardId}/entries/{userId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Events: read if authenticated
+    match /events/{eventId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+
+      // Event participants: read own entry only
+      match /participants/{userId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+    }
+
+    // Purchases: read own transactions only
+    match /purchases/{transactionId} {
+      allow read: if request.auth != null &&
+                     resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
   }
 }
