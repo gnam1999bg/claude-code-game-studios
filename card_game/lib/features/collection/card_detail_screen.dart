@@ -69,6 +69,7 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
     final rarityColor = AppColors.rarityColor(card.rarity);
     final sellPrice = _sellPrices[card.rarity] ?? 50;
     final isLegendary = card.rarity == 'legendary';
+    final hasFrame = card.frameId != null && card.frameId!.isNotEmpty;
 
     // Watch upgrade state for animation overlay
     final upgradeState = ref.watch(upgradeProvider);
@@ -92,7 +93,20 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                     width: 220,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: rarityColor, width: 3),
+                      border: Border.all(
+                        color: hasFrame ? AppColors.legendary : rarityColor,
+                        width: hasFrame ? 4 : 3,
+                      ),
+                      boxShadow: hasFrame
+                          ? [
+                              BoxShadow(
+                                color: AppColors.legendary
+                                    .withValues(alpha: 0.4),
+                                blurRadius: 12,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : null,
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: imageUrl.isNotEmpty
@@ -170,6 +184,77 @@ class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
                     fontSize: 14,
                   ),
                 ),
+
+                // Lore section
+                if (template?.lore != null && template!.lore!.isNotEmpty) ...[
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Divider(color: AppColors.textSecondary),
+                  ),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.textSecondary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.auto_stories,
+                                color: AppColors.primary, size: 18),
+                            SizedBox(width: 6),
+                            Text(
+                              'Lore',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          template!.lore!,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontStyle: FontStyle.italic,
+                            height: 1.4,
+                          ),
+                        ),
+                        if (template!.origin != null &&
+                            template!.origin!.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Origin: ${template!.origin!}',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                        if (template!.artist != null &&
+                            template!.artist!.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Artist: ${template!.artist!}',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
 
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),

@@ -9,6 +9,9 @@ class CardTemplateModel {
   final double basePower;
   final String category;
   final bool isActive;
+  final String? lore;
+  final String? origin;
+  final String? artist;
   final DateTime createdAt;
 
   const CardTemplateModel({
@@ -20,6 +23,9 @@ class CardTemplateModel {
     required this.basePower,
     required this.category,
     required this.isActive,
+    this.lore,
+    this.origin,
+    this.artist,
     required this.createdAt,
   });
 
@@ -36,6 +42,9 @@ class CardTemplateModel {
       basePower: (data['basePower'] as num?)?.toDouble() ?? 0.0,
       category: data['category'] as String? ?? '',
       isActive: data['isActive'] as bool? ?? true,
+      lore: data['lore'] as String?,
+      origin: data['origin'] as String?,
+      artist: data['artist'] as String?,
       createdAt:
           (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -50,6 +59,9 @@ class CardTemplateModel {
       'basePower': basePower,
       'category': category,
       'isActive': isActive,
+      if (lore != null) 'lore': lore,
+      if (origin != null) 'origin': origin,
+      if (artist != null) 'artist': artist,
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
@@ -63,6 +75,9 @@ class CardTemplateModel {
     double? basePower,
     String? category,
     bool? isActive,
+    String? lore,
+    String? origin,
+    String? artist,
     DateTime? createdAt,
   }) {
     return CardTemplateModel(
@@ -74,6 +89,9 @@ class CardTemplateModel {
       basePower: basePower ?? this.basePower,
       category: category ?? this.category,
       isActive: isActive ?? this.isActive,
+      lore: lore ?? this.lore,
+      origin: origin ?? this.origin,
+      artist: artist ?? this.artist,
       createdAt: createdAt ?? this.createdAt,
     );
   }
