@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Fire Dragon",
+    "category": "monster",
+    "rarity": "legendary",
+    "description": "An ancient dragon wreathed in flames, wings spread wide"
+  },
+  {
+    "name": "Shadow Knight",
+    "category": "hero",
+    "rarity": "diamond",
+    "description": "A dark armored warrior wielding a glowing void sword"
+  },
+  {
+    "name": "Ice Shield",
+    "category": "spell",
+    "rarity": "vip",
+    "description": "A crystalline barrier of frozen magic energy"
+  },
+  {
+    "name": "Forest Wolf",
+    "category": "monster",
+    "rarity": "common",
+    "description": "A wild wolf prowling through a misty forest"
+  },
+  {
+    "name": "Thunder Mage",
+    "category": "hero",
+    "rarity": "vip",
+    "description": "A sorcerer channeling lightning between their hands"
+  },
+  {
+    "name": "Healing Light",
+    "category": "spell",
+    "rarity": "common",
+    "description": "A warm golden healing aura emanating from a crystal"
+  },
+  {
+    "name": "Crystal Golem",
+    "category": "monster",
+    "rarity": "diamond",
+    "description": "A massive golem made of shimmering purple crystals"
+  },
+  {
+    "name": "Phoenix Rising",
+    "category": "monster",
+    "rarity": "legendary",
+    "description": "A phoenix reborn from golden ashes with fiery wings"
+  },
+  {
+    "name": "Void Assassin",
+    "category": "hero",
+    "rarity": "legendary",
+    "description": "A shadowy figure emerging from dimensional rifts"
+  },
+  {
+    "name": "Storm Blast",
+    "category": "spell",
+    "rarity": "diamond",
+    "description": "A devastating tornado of lightning and wind energy"
+  }
+]
