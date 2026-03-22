@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../shared/widgets/currency_bar.dart';
+import '../events/seasonal_theme.dart';
 import 'daily_reward_card.dart';
 import 'home_provider.dart';
 
@@ -42,6 +43,9 @@ class HomeScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
+
+                  // Seasonal theme banner
+                  const SeasonalBanner(),
 
                   // Events banner carousel
                   const _EventsBannerCarousel(),
