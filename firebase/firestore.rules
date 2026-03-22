@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users: read own doc, no direct write (Cloud Functions only)
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false; // Cloud Functions only
+
+      // Cards: read own, no direct write
+      match /cards/{cardId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+
+      // Inventory: read own, no direct write
+      match /inventory/{itemId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+
+      // Pending rewards: read own
+      match /pendingRewards/{rewardId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+    }
+
+    // Card templates: public read
+    match /cardTemplates/{templateId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Admin SDK only
+    }
+
+    // Packs: public read
+    match /packs/{packId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Items: public read
+    match /items/{itemId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
