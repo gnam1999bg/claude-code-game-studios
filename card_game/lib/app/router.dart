@@ -19,6 +19,9 @@ import '../features/pack/pack_opening_screen.dart';
 import '../features/pack/pack_store_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/store/diamond_store_screen.dart';
+import '../features/achievements/achievements_screen.dart';
+import '../features/battlepass/battlepass_screen.dart';
+import '../features/referral/referral_screen.dart';
 import '../features/ugc/create_card_screen.dart';
 import '../features/ugc/my_submissions_screen.dart';
 import '../shared/providers/firebase_providers.dart';
@@ -156,6 +159,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: 'store',
                   builder: (_, __) => const DiamondStoreScreen(),
+                ),
+                GoRoute(
+                  path: 'achievements',
+                  builder: (_, __) => const AchievementsScreen(),
+                ),
+                GoRoute(
+                  path: 'battle-pass',
+                  builder: (_, __) => const BattlePassScreen(),
+                ),
+                GoRoute(
+                  path: 'referral',
+                  builder: (_, __) => const ReferralScreen(),
                 ),
                 GoRoute(
                   path: 'admin',

@@ -314,6 +314,216 @@ class FunctionsService {
     }
   }
 
+  // --- Guilds ---
+
+  Future<String> createGuild(String name, String description) async {
+    try {
+      final result = await _functions.httpsCallable('createGuild').call({
+        'name': name,
+        'description': description,
+      });
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return data['guildId'] as String;
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to create guild',
+      );
+    }
+  }
+
+  Future<void> joinGuild(String guildId) async {
+    try {
+      await _functions.httpsCallable('joinGuild').call({'guildId': guildId});
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to join guild',
+      );
+    }
+  }
+
+  Future<void> leaveGuild() async {
+    try {
+      await _functions.httpsCallable('leaveGuild').call({});
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to leave guild',
+      );
+    }
+  }
+
+  Future<String> sendGuildMessage(String message) async {
+    try {
+      final result = await _functions
+          .httpsCallable('sendGuildMessage')
+          .call({'message': message});
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return data['messageId'] as String;
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to send message',
+      );
+    }
+  }
+
+  Future<void> kickMember(String userId) async {
+    try {
+      await _functions.httpsCallable('kickMember').call({'userId': userId});
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to kick member',
+      );
+    }
+  }
+
+  // --- Trading ---
+
+  Future<String> createTradeOffer(
+    String receiverId,
+    List<String> myCardIds,
+    List<String> theirCardIds,
+  ) async {
+    try {
+      final result = await _functions.httpsCallable('createTradeOffer').call({
+        'receiverId': receiverId,
+        'myCardIds': myCardIds,
+        'theirCardIds': theirCardIds,
+      });
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return data['offerId'] as String;
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to create trade offer',
+      );
+    }
+  }
+
+  Future<void> respondToTrade(String offerId, bool accept) async {
+    try {
+      await _functions.httpsCallable('respondToTrade').call({
+        'offerId': offerId,
+        'accept': accept,
+      });
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to respond to trade',
+      );
+    }
+  }
+
+  Future<void> cancelTrade(String offerId) async {
+    try {
+      await _functions
+          .httpsCallable('cancelTrade')
+          .call({'offerId': offerId});
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to cancel trade',
+      );
+    }
+  }
+
+  // --- Battle ---
+
+  Future<Map<String, dynamic>> findMatch(List<String> deckCardIds) async {
+    try {
+      final result = await _functions
+          .httpsCallable('findMatch')
+          .call({'deckCardIds': deckCardIds});
+      return Map<String, dynamic>.from(result.data as Map);
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to find match',
+      );
+    }
+  }
+
+  // --- Fusion ---
+
+  Future<Map<String, dynamic>> fuseCards(List<String> cardIds) async {
+    try {
+      final result = await _functions
+          .httpsCallable('fuseCards')
+          .call({'cardIds': cardIds});
+      return Map<String, dynamic>.from(result.data as Map);
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to fuse cards',
+      );
+    }
+  }
+
+  // --- Frames ---
+
+  Future<void> purchaseFrame(String frameId) async {
+    try {
+      await _functions
+          .httpsCallable('purchaseFrame')
+          .call({'frameId': frameId});
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to purchase frame',
+      );
+    }
+  }
+
+  Future<void> applyFrame(String cardId, String? frameId) async {
+    try {
+      await _functions.httpsCallable('applyFrame').call({
+        'cardId': cardId,
+        'frameId': frameId,
+      });
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to apply frame',
+      );
+    }
+  }
+
+  // --- Achievements ---
+
+  Future<Map<String, dynamic>> checkAchievements() async {
+    return callFunction('checkAchievements', {});
+  }
+
+  Future<Map<String, dynamic>> claimAchievementReward(
+      String achievementId) async {
+    return callFunction('claimAchievementReward', {
+      'achievementId': achievementId,
+    });
+  }
+
+  // --- Battle Pass ---
+
+  Future<Map<String, dynamic>> claimBattlePassTier(int tierId) async {
+    return callFunction('claimBattlePassTier', {'tierId': tierId});
+  }
+
+  Future<Map<String, dynamic>> purchaseBattlePass() async {
+    return callFunction('purchaseBattlePass', {});
+  }
+
+  // --- Referrals ---
+
+  Future<Map<String, dynamic>> applyReferral(String referralCode) async {
+    return callFunction('applyReferral', {'referralCode': referralCode});
+  }
+
+  Future<Map<String, dynamic>> generateReferralCode() async {
+    return callFunction('generateUserReferralCode', {});
+  }
+
   CardModel _cardFromFunctionResult(Map<String, dynamic> data) {
     return CardModel(
       id: data['cardId'] as String,

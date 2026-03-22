@@ -48,6 +48,21 @@ class MoreScreen extends ConsumerWidget {
             onTap: () => context.go('/more/store'),
           ),
           _MoreMenuItem(
+            icon: Icons.emoji_events,
+            label: 'Achievements',
+            onTap: () => context.go('/more/achievements'),
+          ),
+          _MoreMenuItem(
+            icon: Icons.card_giftcard,
+            label: 'Battle Pass',
+            onTap: () => context.go('/more/battle-pass'),
+          ),
+          _MoreMenuItem(
+            icon: Icons.people,
+            label: 'Referrals',
+            onTap: () => context.go('/more/referral'),
+          ),
+          _MoreMenuItem(
             icon: Icons.notifications,
             label: 'Notification Settings',
             onTap: () {
