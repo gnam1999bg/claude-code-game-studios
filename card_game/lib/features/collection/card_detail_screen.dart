@@ -7,9 +7,12 @@ import '../../app/theme.dart';
 import '../../shared/models/card_model.dart';
 import '../../shared/models/card_template_model.dart';
 import '../../shared/providers/firebase_providers.dart';
+import '../upgrade/upgrade_provider.dart';
+import '../upgrade/widgets/upgrade_animation.dart';
+import '../upgrade/widgets/upgrade_panel.dart';
 import 'widgets/rarity_badge.dart';
 
-class CardDetailScreen extends ConsumerWidget {
+class CardDetailScreen extends ConsumerStatefulWidget {
   final CardModel card;
   final CardTemplateModel? template;
 
@@ -18,6 +21,14 @@ class CardDetailScreen extends ConsumerWidget {
     required this.card,
     required this.template,
   });
+
+  @override
+  ConsumerState<CardDetailScreen> createState() => _CardDetailScreenState();
+}
+
+class _CardDetailScreenState extends ConsumerState<CardDetailScreen> {
+  CardModel get card => widget.card;
+  CardTemplateModel? get template => widget.template;
 
   static const _sellPrices = {
     'common': 50,
@@ -52,206 +63,211 @@ class CardDetailScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final name = template?.name ?? 'Unknown Card';
     final imageUrl = template?.imageUrl ?? '';
     final rarityColor = AppColors.rarityColor(card.rarity);
     final sellPrice = _sellPrices[card.rarity] ?? 50;
     final isLegendary = card.rarity == 'legendary';
-    final nextRarity = _nextRarity[card.rarity];
+
+    // Watch upgrade state for animation overlay
+    final upgradeState = ref.watch(upgradeProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(name),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Card art
-            Hero(
-              tag: 'card_${card.id}',
-              child: Container(
-                height: 300,
-                width: 220,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: rarityColor, width: 3),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: imageUrl.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: imageUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(
-                          color: rarityColor.withValues(alpha: 0.1),
-                          child: const Center(
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2)),
-                        ),
-                        errorWidget: (_, __, ___) => Container(
-                          color: rarityColor.withValues(alpha: 0.1),
-                          child: Icon(Icons.image_not_supported,
-                              color: AppColors.textSecondary, size: 48),
-                        ),
-                      )
-                    : Container(
-                        color: rarityColor.withValues(alpha: 0.1),
-                        child:
-                            Icon(Icons.style, color: rarityColor, size: 64),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Card name
-            Text(
-              name,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Rarity badge
-            RarityBadge(rarity: card.rarity),
-            const SizedBox(height: 12),
-
-            // Power display
-            Row(
-              mainAxisSize: MainAxisSize.min,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Icon(Icons.flash_on,
-                    color: AppColors.secondary, size: 28),
-                const SizedBox(width: 4),
-                Text(
-                  card.power.round().toString(),
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondary,
+                // Card art
+                Hero(
+                  tag: 'card_${card.id}',
+                  child: Container(
+                    height: 300,
+                    width: 220,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: rarityColor, width: 3),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: imageUrl.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: imageUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => Container(
+                              color: rarityColor.withValues(alpha: 0.1),
+                              child: const Center(
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2)),
+                            ),
+                            errorWidget: (_, __, ___) => Container(
+                              color: rarityColor.withValues(alpha: 0.1),
+                              child: Icon(Icons.image_not_supported,
+                                  color: AppColors.textSecondary, size: 48),
+                            ),
+                          )
+                        : Container(
+                            color: rarityColor.withValues(alpha: 0.1),
+                            child: Icon(Icons.style,
+                                color: rarityColor, size: 64),
+                          ),
                   ),
                 ),
+                const SizedBox(height: 20),
+
+                // Card name
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // Rarity badge
+                RarityBadge(rarity: card.rarity),
+                const SizedBox(height: 12),
+
+                // Power display
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.flash_on,
+                        color: AppColors.secondary, size: 28),
+                    const SizedBox(width: 4),
+                    Text(
+                      card.power.round().toString(),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.secondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Obtained info
+                Text(
+                  'Obtained from: ${_formatObtainedFrom(card.obtainedFrom)}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Date: ${_formatDate(card.obtainedAt)}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                  ),
+                ),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(color: AppColors.textSecondary),
+                ),
+
+                // Upgrade section
+                if (isLegendary)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.legendary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.legendary),
+                    ),
+                    child: const Text(
+                      'MAX RARITY',
+                      style: TextStyle(
+                        color: AppColors.legendary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  )
+                else
+                  UpgradePanel(card: card),
+
+                const SizedBox(height: 20),
+
+                // Quick Sell button
+                if (!card.isLocked)
+                  OutlinedButton.icon(
+                    onPressed: () => _confirmSell(context, sellPrice),
+                    icon: const Icon(Icons.sell,
+                        color: AppColors.error, size: 18),
+                    label: Text(
+                      'Quick Sell: $sellPrice coins',
+                      style: const TextStyle(color: AppColors.error),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: AppColors.error),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 12),
+                    ),
+                  ),
+
+                const SizedBox(height: 12),
+
+                // Lock/Unlock button
+                OutlinedButton.icon(
+                  onPressed: () => _toggleLock(context),
+                  icon: Icon(
+                    card.isLocked ? Icons.lock_open : Icons.lock,
+                    color: AppColors.textSecondary,
+                    size: 18,
+                  ),
+                  label: Text(
+                    card.isLocked ? 'Unlock Card' : 'Lock Card',
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.textSecondary),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
               ],
             ),
-            const SizedBox(height: 16),
+          ),
 
-            // Obtained info
-            Text(
-              'Obtained from: ${_formatObtainedFrom(card.obtainedFrom)}',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
+          // Upgrade animation overlay
+          if (upgradeState.lastResult != null)
+            Positioned.fill(
+              child: UpgradeAnimationOverlay(
+                resultType: upgradeState.lastResult!,
+                newRarity:
+                    upgradeState.lastUpgradeResult?.newRarity,
+                onComplete: () {
+                  ref.read(upgradeProvider.notifier).clearResult();
+                },
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Date: ${_formatDate(card.obtainedAt)}',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Divider(color: AppColors.textSecondary),
-            ),
-
-            // Upgrade section
-            if (isLegendary)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.legendary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.legendary),
-                ),
-                child: const Text(
-                  'MAX RARITY',
-                  style: TextStyle(
-                    color: AppColors.legendary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-              )
-            else if (nextRarity != null) ...[
-              Text(
-                'Upgrade to $nextRarity',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: null, // Placeholder — Task 10 will enable
-                child: const Text('Upgrade'),
-              ),
-            ],
-
-            const SizedBox(height: 20),
-
-            // Quick Sell button
-            if (!card.isLocked)
-              OutlinedButton.icon(
-                onPressed: () => _confirmSell(context, ref, sellPrice),
-                icon:
-                    const Icon(Icons.sell, color: AppColors.error, size: 18),
-                label: Text(
-                  'Quick Sell: $sellPrice coins',
-                  style: const TextStyle(color: AppColors.error),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.error),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                ),
-              ),
-
-            const SizedBox(height: 12),
-
-            // Lock/Unlock button
-            OutlinedButton.icon(
-              onPressed: () => _toggleLock(context, ref),
-              icon: Icon(
-                card.isLocked ? Icons.lock_open : Icons.lock,
-                color: AppColors.textSecondary,
-                size: 18,
-              ),
-              label: Text(
-                card.isLocked ? 'Unlock Card' : 'Lock Card',
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.textSecondary),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Future<void> _confirmSell(
-      BuildContext context, WidgetRef ref, int price) async {
+  Future<void> _confirmSell(BuildContext context, int price) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -288,7 +304,7 @@ class CardDetailScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _toggleLock(BuildContext context, WidgetRef ref) async {
+  Future<void> _toggleLock(BuildContext context) async {
     try {
       final functions = ref.read(firebaseFunctionsProvider);
       await functions
