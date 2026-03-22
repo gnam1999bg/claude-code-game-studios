@@ -6,6 +6,7 @@ import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
 import '../features/collection/collection_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/pack/pack_store_screen.dart';
 import '../shared/providers/firebase_providers.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -53,7 +54,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
-                path: '/packs', builder: (_, __) => const Placeholder()),
+                path: '/packs',
+                builder: (_, __) => const PackStoreScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
