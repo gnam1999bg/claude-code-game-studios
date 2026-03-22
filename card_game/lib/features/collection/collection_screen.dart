@@ -7,18 +7,46 @@ import 'card_detail_screen.dart';
 import 'collection_provider.dart';
 import 'widgets/card_tile.dart';
 
-class CollectionScreen extends ConsumerWidget {
+class CollectionScreen extends ConsumerStatefulWidget {
   const CollectionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CollectionScreen> createState() => _CollectionScreenState();
+}
+
+class _CollectionScreenState extends ConsumerState<CollectionScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      ref.read(paginatedCollectionProvider.notifier).loadMore();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final cards = ref.watch(filteredAndSortedCardsProvider);
     final templates = ref.watch(cardTemplatesProvider).valueOrNull ?? {};
     final ownedCount = ref.watch(ownedTemplateCountProvider);
     final totalCount = ref.watch(totalTemplateCountProvider);
     final selectedRarity = ref.watch(selectedRarityProvider);
     final sortBy = ref.watch(sortByProvider);
-    final isLoading = ref.watch(userCardsStreamProvider).isLoading;
+    final paginatedState = ref.watch(paginatedCollectionProvider);
+    final isLoading = paginatedState.isLoading;
+    final isLoadingMore = paginatedState.isLoadingMore;
 
     return Scaffold(
       appBar: AppBar(
@@ -136,35 +164,53 @@ class CollectionScreen extends ConsumerWidget {
                         builder: (context, constraints) {
                           final columns =
                               constraints.maxWidth >= 600 ? 5 : 3;
-                          return GridView.builder(
-                            padding: const EdgeInsets.all(12),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: columns,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                              childAspectRatio: 0.65,
-                            ),
-                            itemCount: cards.length,
-                            itemBuilder: (context, index) {
-                              final card = cards[index];
-                              final template =
-                                  templates[card.cardTemplateId];
-                              return CardTile(
-                                card: card,
-                                template: template,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => CardDetailScreen(
+                          return CustomScrollView(
+                            controller: _scrollController,
+                            slivers: [
+                              SliverPadding(
+                                padding: const EdgeInsets.all(12),
+                                sliver: SliverGrid(
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: columns,
+                                    mainAxisSpacing: 10,
+                                    crossAxisSpacing: 10,
+                                    childAspectRatio: 0.65,
+                                  ),
+                                  delegate: SliverChildBuilderDelegate(
+                                    (context, index) {
+                                      final card = cards[index];
+                                      final template =
+                                          templates[card.cardTemplateId];
+                                      return CardTile(
                                         card: card,
                                         template: template,
-                                      ),
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) => CardDetailScreen(
+                                                card: card,
+                                                template: template,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                    childCount: cards.length,
+                                  ),
+                                ),
+                              ),
+                              if (isLoadingMore)
+                                const SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
                                     ),
-                                  );
-                                },
-                              );
-                            },
+                                  ),
+                                ),
+                            ],
                           );
                         },
                       ),
