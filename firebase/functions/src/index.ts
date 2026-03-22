@@ -10,3 +10,6 @@ export { createCard } from "./create-card";
 export { reviewCard } from "./review-card";
 export { banUser, unbanUser } from "./admin-actions";
 export { listCard, buyCard, cancelListing } from "./marketplace";
+export { getLeaderboard, updateLeaderboard } from "./leaderboard";
+export { joinEvent, claimEventReward, updateEventProgress } from "./events";
+export { verifyPurchase } from "./verify-purchase";

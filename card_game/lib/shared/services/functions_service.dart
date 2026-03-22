@@ -2,6 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/card_model.dart';
+import '../models/leaderboard_entry_model.dart';
 import '../providers/firebase_providers.dart';
 
 final functionsServiceProvider = Provider<FunctionsService>((ref) {
@@ -16,6 +17,20 @@ class FunctionsException implements Exception {
 
   @override
   String toString() => 'FunctionsException($code): $message';
+}
+
+class PurchaseResult {
+  final int diamonds;
+  final int newBalance;
+
+  const PurchaseResult({required this.diamonds, required this.newBalance});
+
+  factory PurchaseResult.fromMap(Map<String, dynamic> data) {
+    return PurchaseResult(
+      diamonds: data['diamonds'] as int,
+      newBalance: data['newBalance'] as int,
+    );
+  }
 }
 
 class UpgradeResult {
@@ -216,6 +231,85 @@ class FunctionsService {
       throw FunctionsException(
         code: e.details?['code'] as String? ?? e.code,
         message: e.message ?? 'Failed to cancel listing',
+      );
+    }
+  }
+
+  Future<LeaderboardResult> getLeaderboard(String boardId, {int limit = 50}) async {
+    try {
+      final result = await _functions
+          .httpsCallable('getLeaderboard')
+          .call({'boardId': boardId, 'limit': limit});
+      return LeaderboardResult.fromMap(
+          Map<String, dynamic>.from(result.data as Map));
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to get leaderboard',
+      );
+    }
+  }
+
+  Future<void> joinEvent(String eventId) async {
+    try {
+      await _functions
+          .httpsCallable('joinEvent')
+          .call({'eventId': eventId});
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to join event',
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> claimEventReward(String eventId, int threshold) async {
+    try {
+      final result = await _functions
+          .httpsCallable('claimEventReward')
+          .call({'eventId': eventId, 'threshold': threshold});
+      return Map<String, dynamic>.from(result.data as Map);
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to claim event reward',
+      );
+    }
+  }
+
+  Future<PurchaseResult> verifyPurchase(
+    String productId,
+    String receipt,
+    String platform,
+  ) async {
+    try {
+      final result =
+          await _functions.httpsCallable('verifyPurchase').call({
+        'productId': productId,
+        'receipt': receipt,
+        'platform': platform,
+      });
+      return PurchaseResult.fromMap(
+          Map<String, dynamic>.from(result.data as Map));
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to verify purchase',
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> callFunction(
+    String name,
+    Map<String, dynamic> params,
+  ) async {
+    try {
+      final result = await _functions.httpsCallable(name).call(params);
+      return Map<String, dynamic>.from(result.data as Map);
+    } on FirebaseFunctionsException catch (e) {
+      throw FunctionsException(
+        code: e.details?['code'] as String? ?? e.code,
+        message: e.message ?? 'Failed to call $name',
       );
     }
   }
