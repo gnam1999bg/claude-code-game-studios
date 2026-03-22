@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
-import 'theme.dart';
-import 'router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CardGameApp extends StatelessWidget {
+import 'router.dart';
+import 'theme.dart';
+
+class CardGameApp extends ConsumerWidget {
   const CardGameApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+
     return MaterialApp.router(
       title: 'Card Game',
       theme: appTheme(),
-      routerConfig: appRouter,
+      routerConfig: router,
       debugShowCheckedModeBanner: false,
     );
   }
