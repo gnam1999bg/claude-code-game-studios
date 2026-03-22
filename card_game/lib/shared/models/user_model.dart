@@ -11,7 +11,13 @@ class UserModel {
   final DateTime? dailyRewardLastClaimed;
   final int dailyRewardStreak;
   final Map<String, int> pityCounter;
+  final int packPityCounter;
   final int dailyExtraUpgradesBought;
+  final Map<String, bool> notificationSettings;
+  final int rankPoints;
+  final int battleWins;
+  final int battleLosses;
+  final String? guildId;
   final String role;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -27,7 +33,10 @@ class UserModel {
     this.dailyRewardLastClaimed,
     required this.dailyRewardStreak,
     required this.pityCounter,
+    required this.packPityCounter,
     required this.dailyExtraUpgradesBought,
+    required this.notificationSettings,
+    this.guildId,
     this.role = 'player',
     required this.createdAt,
     required this.updatedAt,
@@ -51,8 +60,20 @@ class UserModel {
         (data['pityCounter'] as Map<String, dynamic>?) ??
             {'vip': 0, 'diamond': 0, 'legendary': 0},
       ),
+      packPityCounter: data['packPityCounter'] as int? ?? 0,
       dailyExtraUpgradesBought:
           data['dailyExtraUpgradesBought'] as int? ?? 0,
+      notificationSettings: Map<String, bool>.from(
+        (data['notificationSettings'] as Map<String, dynamic>?) ??
+            {
+              'cardSold': true,
+              'tradeOffer': true,
+              'eventStart': true,
+              'weeklyLeaderboard': true,
+              'dailyReminder': true,
+            },
+      ),
+      guildId: data['guildId'] as String?,
       role: data['role'] as String? ?? 'player',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -74,7 +95,10 @@ class UserModel {
           : null,
       'dailyRewardStreak': dailyRewardStreak,
       'pityCounter': pityCounter,
+      'packPityCounter': packPityCounter,
       'dailyExtraUpgradesBought': dailyExtraUpgradesBought,
+      'notificationSettings': notificationSettings,
+      if (guildId != null) 'guildId': guildId,
       'role': role,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
@@ -98,7 +122,15 @@ class UserModel {
       dailyRewardLastClaimed: null,
       dailyRewardStreak: 0,
       pityCounter: const {'vip': 0, 'diamond': 0, 'legendary': 0},
+      packPityCounter: 0,
       dailyExtraUpgradesBought: 0,
+      notificationSettings: const {
+        'cardSold': true,
+        'tradeOffer': true,
+        'eventStart': true,
+        'weeklyLeaderboard': true,
+        'dailyReminder': true,
+      },
       createdAt: now,
       updatedAt: now,
     );
@@ -115,7 +147,10 @@ class UserModel {
     DateTime? dailyRewardLastClaimed,
     int? dailyRewardStreak,
     Map<String, int>? pityCounter,
+    int? packPityCounter,
     int? dailyExtraUpgradesBought,
+    Map<String, bool>? notificationSettings,
+    String? guildId,
     String? role,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -132,8 +167,12 @@ class UserModel {
           dailyRewardLastClaimed ?? this.dailyRewardLastClaimed,
       dailyRewardStreak: dailyRewardStreak ?? this.dailyRewardStreak,
       pityCounter: pityCounter ?? this.pityCounter,
+      packPityCounter: packPityCounter ?? this.packPityCounter,
       dailyExtraUpgradesBought:
           dailyExtraUpgradesBought ?? this.dailyExtraUpgradesBought,
+      notificationSettings:
+          notificationSettings ?? this.notificationSettings,
+      guildId: guildId ?? this.guildId,
       role: role ?? this.role,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../shared/models/pack_model.dart';
+import '../home/home_provider.dart';
 import 'pack_opening_screen.dart';
 import 'pack_provider.dart';
 import 'widgets/pack_card.dart';
@@ -29,15 +30,20 @@ class PackStoreScreen extends ConsumerWidget {
             style: TextStyle(color: AppColors.error),
           ),
         ),
-        data: (packs) => _PackStoreBody(packs: packs),
+        data: (packs) {
+          final user = ref.watch(userStreamProvider).valueOrNull;
+          final pityCounter = user?.packPityCounter ?? 0;
+          return _PackStoreBody(packs: packs, pityCounter: pityCounter);
+        },
       ),
     );
   }
 }
 
 class _PackStoreBody extends StatelessWidget {
-  const _PackStoreBody({required this.packs});
+  const _PackStoreBody({required this.packs, required this.pityCounter});
   final List<PackModel> packs;
+  final int pityCounter;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,9 @@ class _PackStoreBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Pity progress bar
+        _PityProgressBar(counter: pityCounter),
+        const SizedBox(height: 16),
         // Event packs highlighted at top
         if (eventPacks.isNotEmpty) ...[
           const Text(
@@ -112,6 +121,95 @@ class _PackStoreBody extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => PackOpeningScreen(packId: pack.id),
+      ),
+    );
+  }
+}
+
+class _PityProgressBar extends StatelessWidget {
+  const _PityProgressBar({required this.counter});
+  final int counter;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (counter / 100).clamp(0.0, 1.0);
+    final isClose = counter >= 90;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isClose
+              ? AppColors.legendary.withValues(alpha: 0.5)
+              : AppColors.textSecondary.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                color: isClose ? AppColors.legendary : AppColors.textSecondary,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Legendary Pity: $counter/100',
+                style: TextStyle(
+                  color: isClose ? AppColors.legendary : AppColors.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              if (isClose)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.legendary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Boosted!',
+                    style: TextStyle(
+                      color: AppColors.legendary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              valueColor: AlwaysStoppedAnimation(
+                isClose ? AppColors.legendary : AppColors.primary,
+              ),
+              minHeight: 8,
+            ),
+          ),
+          if (isClose) ...[
+            const SizedBox(height: 6),
+            Text(
+              counter >= 100
+                  ? 'Next pack guarantees a Legendary!'
+                  : 'Legendary rate boosted! ${100 - counter} packs to guarantee.',
+              style: const TextStyle(
+                color: AppColors.legendary,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
