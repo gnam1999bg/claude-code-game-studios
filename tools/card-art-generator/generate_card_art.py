@@ -84,27 +84,55 @@ No text, no borders, no frames, no card UI elements — just the artwork."""
     return prompt
 
 
-def generate_image(client, prompt: str, model: str = "imagen-4-fast-generate") -> bytes | None:
-    """Generate an image using Imagen 4."""
+def generate_image(client, prompt: str, model: str = "imagen-4.0-fast-generate-001") -> bytes | None:
+    """Generate an image using Imagen 4 or Gemini fallback."""
+    # Try Imagen 4 first
     try:
         response = client.models.generate_images(
             model=model,
             prompt=prompt,
             config=types.GenerateImagesConfig(
                 number_of_images=1,
-                aspect_ratio="9:16",  # Vertical for cards
-                safety_filter_level="BLOCK_MEDIUM_AND_ABOVE",
+                aspect_ratio="9:16",
+                safety_filter_level="BLOCK_LOW_AND_ABOVE",
             ),
         )
 
         if response.generated_images:
             return response.generated_images[0].image.image_bytes
         else:
-            print("Warning: No images generated (may have been filtered)")
+            print("  Warning: No images generated (may have been filtered)")
             return None
 
     except Exception as e:
-        print(f"Error generating image: {e}")
+        error_msg = str(e)
+        if "paid plan" in error_msg.lower() or "upgrade" in error_msg.lower():
+            print("  Imagen requires paid plan, falling back to Gemini image generation...")
+            return generate_image_gemini_fallback(client, prompt)
+        print(f"  Error generating image: {e}")
+        return None
+
+
+def generate_image_gemini_fallback(client, prompt: str) -> bytes | None:
+    """Fallback: use Gemini 2.0 Flash to generate images via generateContent."""
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash-image",
+            contents=f"Generate an image: {prompt}",
+            config=types.GenerateContentConfig(
+                response_modalities=["IMAGE", "TEXT"],
+            ),
+        )
+
+        if response.candidates:
+            for part in response.candidates[0].content.parts:
+                if part.inline_data and part.inline_data.mime_type.startswith("image/"):
+                    return part.inline_data.data
+        print("  Warning: Gemini fallback returned no image")
+        return None
+
+    except Exception as e:
+        print(f"  Gemini fallback error: {e}")
         return None
 
 
@@ -200,6 +228,7 @@ def generate_batch(client, cards_file: str, model: str, output_dir: str, upload:
         results.append({"name": card["name"], "path": result})
 
     # Save manifest
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
     manifest_path = os.path.join(output_dir, "manifest.json")
     with open(manifest_path, "w") as f:
         json.dump(results, f, indent=2)
@@ -215,8 +244,8 @@ def main():
     parser.add_argument("--description", default="", help="Card description for context")
     parser.add_argument("--style", default="", help="Custom style additions")
     parser.add_argument("--batch", help="Path to JSON file with card definitions")
-    parser.add_argument("--model", default="imagen-4-fast-generate",
-                       choices=["imagen-4-generate", "imagen-4-ultra-generate", "imagen-4-fast-generate"],
+    parser.add_argument("--model", default="imagen-4.0-fast-generate-001",
+                       choices=["imagen-4.0-generate-001", "imagen-4.0-ultra-generate-001", "imagen-4.0-fast-generate-001"],
                        help="Imagen model to use")
     parser.add_argument("--output", default="output", help="Output directory")
     parser.add_argument("--upload", action="store_true", help="Upload to Firebase Storage")
