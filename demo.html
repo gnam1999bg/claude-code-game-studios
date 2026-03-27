@@ -3,187 +3,230 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Card Game Demo</title>
+<title>Card Game - Full Demo</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-:root {
-  --bg: #0F1923; --surface: #1A2633; --primary: #4FC3F7; --secondary: #FFD54F;
-  --accent: #E040FB; --text: #FFF; --text2: #8899AA; --success: #66BB6A; --error: #EF5350;
-  --common: #B0BEC5; --vip: #4FC3F7; --diamond: #E040FB; --legendary: #FFD54F;
-}
-body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; max-width: 430px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; }
-.hidden { display: none !important; }
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0F1923;--surface:#1A2633;--surface2:#243444;--primary:#4FC3F7;--secondary:#FFD54F;--accent:#E040FB;--text:#FFF;--text2:#8899AA;--success:#66BB6A;--error:#EF5350;--common:#B0BEC5;--vip:#4FC3F7;--diamond:#E040FB;--legendary:#FFD54F}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;max-width:430px;margin:0 auto;min-height:100vh;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+.hidden{display:none!important}
+a{color:var(--primary);text-decoration:none}
 
 /* Top Bar */
-.top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface); position: sticky; top: 0; z-index: 100; }
-.currency { display: flex; gap: 16px; }
-.currency span { display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 14px; }
-.coin-icon { color: var(--secondary); }
-.diamond-icon { color: var(--accent); }
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface);position:sticky;top:0;z-index:100;border-bottom:1px solid #2a3a4a}
+.currency{display:flex;gap:14px}
+.currency span{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13px}
 
 /* Bottom Nav */
-.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; display: flex; background: var(--surface); border-top: 1px solid #2a3a4a; z-index: 100; }
-.nav-item { flex: 1; text-align: center; padding: 8px 0; cursor: pointer; color: var(--text2); transition: color 0.2s; font-size: 11px; }
-.nav-item.active { color: var(--primary); }
-.nav-item .icon { font-size: 22px; display: block; margin-bottom: 2px; }
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:var(--surface);border-top:1px solid #2a3a4a;z-index:100}
+.nav-item{flex:1;text-align:center;padding:6px 0 8px;cursor:pointer;color:var(--text2);transition:color .2s;font-size:10px}
+.nav-item.active{color:var(--primary)}
+.nav-item .icon{font-size:20px;display:block;margin-bottom:1px}
 
 /* Screens */
-.screen { padding: 16px; padding-bottom: 80px; display: none; }
-.screen.active { display: block; }
+.screen{padding:12px 16px 80px;display:none;animation:fadeIn .3s}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
-/* Cards */
-.card { background: var(--surface); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-.card-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-
-/* Daily Reward */
-.streak-dots { display: flex; gap: 8px; margin: 12px 0; }
-.streak-dot { width: 32px; height: 32px; border-radius: 50%; background: #2a3a4a; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
-.streak-dot.claimed { background: var(--success); }
-.streak-dot.current { background: var(--primary); animation: pulse 1.5s infinite; }
-@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+/* Cards & Surfaces */
+.card{background:var(--surface);border-radius:12px;padding:14px;margin-bottom:10px;transition:transform .2s}
+.card:active{transform:scale(0.98)}
+.card-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.section-title{font-size:14px;font-weight:600;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
 
 /* Buttons */
-.btn { padding: 12px 24px; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; }
-.btn-primary { background: var(--primary); color: #000; }
-.btn-primary:hover { background: #6dd3ff; transform: translateY(-1px); }
-.btn-primary:disabled { background: #2a3a4a; color: var(--text2); cursor: not-allowed; transform: none; }
-.btn-outline { background: transparent; border: 1px solid var(--text2); color: var(--text); }
-.btn-danger { background: transparent; border: 1px solid var(--error); color: var(--error); }
-.btn-gold { background: linear-gradient(135deg, #FFD54F, #FFA000); color: #000; }
+.btn{padding:10px 20px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;width:100%}
+.btn-primary{background:var(--primary);color:#000}
+.btn-primary:hover{background:#6dd3ff;transform:translateY(-1px)}
+.btn-primary:disabled{background:#2a3a4a;color:var(--text2);cursor:not-allowed;transform:none}
+.btn-outline{background:transparent;border:1px solid #3a4a5a;color:var(--text)}
+.btn-sm{padding:6px 14px;font-size:12px;width:auto}
+.btn-danger{border-color:var(--error);color:var(--error)}
+.btn-gold{background:linear-gradient(135deg,#FFD54F,#FFA000);color:#000}
+
+/* Daily Reward */
+.streak-dots{display:flex;gap:6px;margin:10px 0}
+.streak-dot{width:30px;height:30px;border-radius:50%;background:#2a3a4a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.streak-dot.claimed{background:var(--success)}
+.streak-dot.current{background:var(--primary);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 
 /* Pack Store */
-.pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pack-card { background: var(--surface); border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
-.pack-card:hover { transform: translateY(-4px); border-color: var(--primary); }
-.pack-card.event { border-color: var(--secondary); box-shadow: 0 0 20px rgba(255,213,79,0.2); grid-column: 1 / -1; }
-.pack-card .pack-icon { font-size: 48px; margin-bottom: 8px; }
-.pack-card .pack-name { font-weight: 600; margin-bottom: 4px; }
-.pack-card .pack-price { color: var(--text2); font-size: 13px; }
+.pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pack-card{background:var(--surface);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:all .3s;border:2px solid transparent}
+.pack-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.pack-card.event{border-color:var(--secondary);box-shadow:0 0 20px rgba(255,213,79,.15);grid-column:1/-1}
+.pack-card .pack-icon{font-size:40px;margin-bottom:6px}
+.pack-card .pack-name{font-weight:600;font-size:13px}
+.pack-card .pack-price{color:var(--text2);font-size:12px;margin-top:2px}
+.pity-bar{height:4px;background:#2a3a4a;border-radius:2px;margin-top:8px;overflow:hidden}
+.pity-bar-fill{height:100%;background:var(--secondary);border-radius:2px;transition:width .5s}
 
 /* Pack Opening */
-.pack-opening { text-align: center; min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.pack-3d { width: 180px; height: 240px; background: linear-gradient(135deg, var(--primary), var(--accent)); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; cursor: pointer; animation: shake 0.5s infinite; box-shadow: 0 0 30px rgba(79,195,247,0.3); }
-@keyframes shake { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
-.revealed-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 20px; }
+.pack-opening{text-align:center;min-height:75vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pack-3d{width:160px;height:220px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;cursor:pointer;animation:shake .5s infinite;box-shadow:0 0 30px rgba(79,195,247,.3)}
+@keyframes shake{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.revealed-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;margin-top:16px}
 
-/* Card Tile */
-.card-tile { background: var(--surface); border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; transition: all 0.3s; border: 2px solid var(--common); }
-.card-tile.vip { border-color: var(--vip); }
-.card-tile.diamond { border-color: var(--diamond); }
-.card-tile.legendary { border-color: var(--legendary); box-shadow: 0 0 15px rgba(255,213,79,0.3); }
-.card-tile .card-art { width: 100%; aspect-ratio: 3/4; background: linear-gradient(135deg, #2a3a4a, #1a2a3a); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 6px; position: relative; overflow: hidden; }
-.card-tile .card-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-tile .card-power { font-size: 10px; color: var(--text2); }
+/* Card Tiles */
+.card-tile{background:var(--surface);border-radius:8px;padding:6px;text-align:center;cursor:pointer;transition:all .3s;border:2px solid var(--common)}
+.card-tile.vip{border-color:var(--vip)}
+.card-tile.diamond{border-color:var(--diamond)}
+.card-tile.legendary{border-color:var(--legendary);box-shadow:0 0 12px rgba(255,213,79,.25)}
+.card-tile .card-art{width:100%;aspect-ratio:3/4;background:linear-gradient(135deg,#2a3a4a,#1a2a3a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:4px}
+.card-tile .card-name{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-tile .card-power{font-size:9px;color:var(--text2)}
+.card-tile.selected{border-color:var(--success);box-shadow:0 0 10px rgba(102,187,106,.3)}
 
-/* Card Flip Animation */
-.card-flip { perspective: 1000px; }
-.card-flip-inner { width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
-.card-flip.flipped .card-flip-inner { transform: rotateY(180deg); }
-.card-flip-front, .card-flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
-.card-flip-back { transform: rotateY(180deg); }
-
-/* Collection Grid */
-.collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.filter-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
-.filter-tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; white-space: nowrap; background: var(--surface); color: var(--text2); border: 1px solid #2a3a4a; }
-.filter-tab.active { background: var(--primary); color: #000; border-color: var(--primary); }
+/* Collection */
+.collection-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.filter-tabs{display:flex;gap:4px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;-ms-overflow-style:none;scrollbar-width:none}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-tab{padding:5px 12px;border-radius:16px;font-size:11px;cursor:pointer;white-space:nowrap;background:var(--surface);color:var(--text2);border:1px solid #2a3a4a;transition:all .2s}
+.filter-tab.active{background:var(--primary);color:#000;border-color:var(--primary)}
 
 /* Card Detail */
-.card-detail { text-align: center; }
-.card-detail .art-large { width: 200px; height: 280px; margin: 0 auto 20px; background: linear-gradient(135deg, #2a3a4a, #1a2a3a); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
-.rarity-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.art-large{width:160px;height:220px;margin:0 auto 16px;background:linear-gradient(135deg,#2a3a4a,#1a2a3a);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:56px;transition:all .3s}
+.rarity-badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;text-transform:uppercase}
 
 /* Upgrade */
-.upgrade-section { background: #0a1018; border-radius: 12px; padding: 16px; margin: 16px 0; }
-.rate-display { font-size: 36px; font-weight: 700; color: var(--success); text-align: center; }
-.rate-breakdown { text-align: center; color: var(--text2); font-size: 12px; margin-bottom: 12px; }
-.item-toggle { display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--surface); border-radius: 8px; margin-bottom: 6px; cursor: pointer; }
-.item-toggle input { accent-color: var(--primary); }
+.upgrade-section{background:#0a1018;border-radius:10px;padding:14px;margin:12px 0}
+.rate-display{font-size:32px;font-weight:700;color:var(--success);text-align:center}
+.rate-breakdown{text-align:center;color:var(--text2);font-size:11px;margin-bottom:10px}
 
-/* Upgrade Animation */
-.upgrade-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 200; flex-direction: column; }
-.upgrade-result { font-size: 32px; font-weight: 700; animation: resultPop 0.5s ease-out; }
-@keyframes resultPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.particles { position: absolute; width: 100%; height: 100%; pointer-events: none; }
-.particle { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: particleFly 1s ease-out forwards; }
-@keyframes particleFly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+/* Battle */
+.battle-arena{text-align:center;padding:20px 0}
+.battle-vs{display:flex;align-items:center;justify-content:center;gap:20px;margin:20px 0}
+.battle-card{width:80px;text-align:center}
+.battle-card .emoji{font-size:40px;margin-bottom:4px}
+.battle-card .name{font-size:11px;font-weight:600}
+.battle-card .power{font-size:10px;color:var(--text2)}
+.vs-text{font-size:28px;font-weight:900;color:var(--error);animation:vsPulse 1s infinite}
+@keyframes vsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.round-result{padding:8px;margin:4px 0;border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.round-result.win{background:rgba(102,187,106,.15);border-left:3px solid var(--success)}
+.round-result.lose{background:rgba(239,83,80,.15);border-left:3px solid var(--error)}
+
+/* Fusion */
+.fusion-slots{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.fusion-slot{width:80px;height:100px;border:2px dashed #3a4a5a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--text2);cursor:pointer;transition:all .3s}
+.fusion-slot.filled{border-style:solid;border-color:var(--primary);background:var(--surface)}
+.fusion-arrow{font-size:28px;color:var(--primary);margin:0 8px;display:flex;align-items:center}
+.fusion-result{width:80px;height:100px;border:2px solid var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(224,64,251,.1)}
+
+/* Achievements */
+.achievement-card{background:var(--surface);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.achievement-card .ach-icon{font-size:28px;flex-shrink:0}
+.achievement-card .ach-info{flex:1}
+.achievement-card .ach-name{font-size:13px;font-weight:600}
+.achievement-card .ach-desc{font-size:11px;color:var(--text2);margin-top:2px}
+.progress-bar{height:6px;background:#2a3a4a;border-radius:3px;margin-top:6px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+
+/* Battle Pass */
+.bp-track{display:flex;gap:8px;overflow-x:auto;padding:10px 0;-ms-overflow-style:none;scrollbar-width:none}
+.bp-track::-webkit-scrollbar{display:none}
+.bp-tier{min-width:70px;text-align:center;flex-shrink:0}
+.bp-tier .tier-num{font-size:10px;color:var(--text2);margin-bottom:4px}
+.bp-reward{width:50px;height:50px;border-radius:8px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.bp-reward.free{background:var(--surface);border:1px solid #3a4a5a}
+.bp-reward.premium{background:rgba(224,64,251,.15);border:1px solid var(--accent)}
+.bp-reward.claimed{opacity:.5}
+.bp-reward.current{border-color:var(--primary);box-shadow:0 0 8px rgba(79,195,247,.3)}
+.bp-xp-bar{height:8px;background:#2a3a4a;border-radius:4px;margin:12px 0;overflow:hidden}
+.bp-xp-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px}
+
+/* Guild */
+.guild-msg{padding:8px 10px;margin-bottom:6px;border-radius:8px;background:var(--surface);font-size:12px}
+.guild-msg .msg-name{font-weight:600;color:var(--primary);font-size:11px}
 
 /* Marketplace */
-.listing-card { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; gap: 12px; margin-bottom: 8px; cursor: pointer; }
-.listing-card .listing-art { width: 60px; height: 80px; background: linear-gradient(135deg, #2a3a4a, #1a2a3a); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
-.listing-info { flex: 1; }
-.listing-price { color: var(--secondary); font-weight: 700; font-size: 16px; }
+.listing-card{background:var(--surface);border-radius:10px;padding:10px;display:flex;gap:10px;margin-bottom:8px;cursor:pointer}
+.listing-card .listing-art{width:50px;height:65px;background:linear-gradient(135deg,#2a3a4a,#1a2a3a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.listing-info{flex:1}
+.listing-price{color:var(--secondary);font-weight:700;font-size:14px;display:flex;align-items:center}
 
 /* Leaderboard */
-.podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 20px 0; }
-.podium-item { text-align: center; padding: 12px; border-radius: 12px 12px 0 0; }
-.podium-item.gold { background: linear-gradient(to top, rgba(255,213,79,0.2), transparent); height: 140px; }
-.podium-item.silver { background: linear-gradient(to top, rgba(176,190,197,0.2), transparent); height: 110px; }
-.podium-item.bronze { background: linear-gradient(to top, rgba(205,127,50,0.2), transparent); height: 90px; }
-.rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #2a3a4a; }
-.rank-num { width: 28px; text-align: center; font-weight: 700; color: var(--text2); }
-.rank-name { flex: 1; }
-.rank-score { font-weight: 600; color: var(--primary); }
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:16px 0}
+.podium-item{text-align:center;padding:10px 8px;border-radius:10px 10px 0 0;width:100px}
+.podium-item.gold{background:linear-gradient(to top,rgba(255,213,79,.15),transparent);height:120px}
+.podium-item.silver{background:linear-gradient(to top,rgba(176,190,197,.15),transparent);height:95px}
+.podium-item.bronze{background:linear-gradient(to top,rgba(205,127,50,.15),transparent);height:75px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #1a2a3a;font-size:13px}
+.rank-num{width:24px;text-align:center;font-weight:700;color:var(--text2)}
 
-/* Modal */
-.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 300; padding: 20px; }
-.modal { background: var(--surface); border-radius: 16px; padding: 24px; max-width: 360px; width: 100%; }
-.modal h3 { margin-bottom: 16px; }
+/* Overlay */
+.overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:200;flex-direction:column}
+.overlay-result{font-size:28px;font-weight:700;animation:resultPop .5s ease-out}
+@keyframes resultPop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.particles{position:absolute;width:100%;height:100%;pointer-events:none}
+.particle{position:absolute;width:6px;height:6px;border-radius:50%;animation:fly 1s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 
 /* Toast */
-.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--success); color: #000; padding: 12px 24px; border-radius: 12px; font-weight: 600; z-index: 400; animation: slideDown 0.3s ease-out; }
-@keyframes slideDown { from { transform: translateX(-50%) translateY(-100%); } to { transform: translateX(-50%) translateY(0); } }
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--success);color:#000;padding:10px 20px;border-radius:10px;font-weight:600;font-size:13px;z-index:400;animation:slideD .3s ease-out;white-space:nowrap}
+@keyframes slideD{from{transform:translateX(-50%) translateY(-100%)}to{transform:translateX(-50%) translateY(0)}}
+
+/* More menu */
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:background .2s}
+.menu-item:active{background:var(--surface2)}
+.menu-item .mi-icon{font-size:22px;width:32px;text-align:center}
+.menu-item .mi-label{flex:1;font-size:14px}
+.menu-item .mi-arrow{color:var(--text2)}
+
+/* Sound toggle */
+.sound-btn{position:absolute;right:60px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;opacity:.6}
 </style>
 </head>
 <body>
 
-<!-- Top Bar -->
 <div class="top-bar">
-  <span style="font-weight:700; font-size:16px;">Card Game</span>
+  <span style="font-weight:700;font-size:15px;">⚔️ Card Game</span>
   <div class="currency">
-    <span><span class="coin-icon">🪙</span> <span id="coins">2500</span></span>
-    <span><span class="diamond-icon">💎</span> <span id="diamonds">60</span></span>
+    <span>🪙 <span id="coins">2500</span></span>
+    <span>💎 <span id="diamonds">60</span></span>
   </div>
 </div>
 
-<!-- HOME SCREEN -->
+<!-- ===== HOME ===== -->
 <div class="screen active" id="screen-home">
-  <!-- Daily Reward -->
+  <div class="card" style="background:linear-gradient(135deg,rgba(224,64,251,.1),rgba(79,195,247,.1));border:1px solid #3a4a5a">
+    <div style="font-size:11px;color:var(--accent)">🌸 SPRING EVENT ACTIVE</div>
+    <div style="font-size:13px;margin-top:4px;">Cherry Blossom Festival — Limited cards available!</div>
+  </div>
   <div class="card">
     <div class="card-title">📅 Daily Reward</div>
     <div class="streak-dots" id="streak-dots"></div>
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span style="color:var(--text2); font-size:13px;" id="reward-preview"></span>
-      <button class="btn btn-primary" style="width:auto; padding:8px 20px;" id="claim-btn" onclick="claimDaily()">Claim</button>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--text2);font-size:12px" id="reward-preview"></span>
+      <button class="btn btn-primary btn-sm" id="claim-btn" onclick="claimDaily()">Claim</button>
     </div>
   </div>
-  <!-- Upgrades counter -->
-  <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-    <span>⚡ Upgrades Today</span>
-    <span id="upgrade-counter" style="color:var(--primary); font-weight:600;">5/5 left</span>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:13px">⚡ Upgrades</span>
+    <span id="upgrade-counter" style="color:var(--primary);font-weight:600;font-size:13px">5/5</span>
   </div>
-  <!-- Featured Pack -->
-  <div class="card" style="background: linear-gradient(135deg, rgba(224,64,251,0.2), rgba(79,195,247,0.2)); cursor:pointer;" onclick="switchTab('packs')">
-    <div class="card-title">🔥 Dragon Festival Pack</div>
-    <div style="color:var(--text2); font-size:13px;">Limited time event pack with exclusive cards!</div>
-    <div style="margin-top:8px; color:var(--accent); font-weight:600;">Open Now →</div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:13px">🏆 Your Rank</span>
+    <span id="home-rank" style="color:var(--secondary);font-weight:600;font-size:13px">#--</span>
   </div>
-  <!-- Recent Cards -->
-  <div style="margin-top:16px;">
-    <div style="font-weight:600; margin-bottom:8px;">Recent Cards</div>
-    <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:8px;" id="recent-cards"></div>
+  <div class="section-title">Recent Cards</div>
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px" id="recent-cards"></div>
+  <div class="card" style="background:linear-gradient(135deg,rgba(79,195,247,.15),rgba(224,64,251,.15));cursor:pointer;margin-top:8px" onclick="switchTab('packs')">
+    <div class="card-title">🐉 Dragon Festival Pack</div>
+    <div style="color:var(--text2);font-size:12px">Exclusive event cards — limited time!</div>
   </div>
 </div>
 
-<!-- PACK STORE SCREEN -->
+<!-- ===== PACKS ===== -->
 <div class="screen" id="screen-packs">
-  <h2 style="margin-bottom:16px;">Pack Store</h2>
-  <div class="pack-grid">
+  <div class="section-title">Pack Store</div>
+  <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Pity: <span id="pity-count">0</span>/100 (legendary guaranteed at 100)</div>
+  <div class="pity-bar"><div class="pity-bar-fill" id="pity-fill" style="width:0%"></div></div>
+  <div class="pack-grid" style="margin-top:10px">
     <div class="pack-card event" onclick="openPack('event')">
       <div class="pack-icon">🐉</div>
       <div class="pack-name">Dragon Festival</div>
       <div class="pack-price">💎 30 · 3 cards</div>
-      <div style="color:var(--secondary); font-size:11px; margin-top:4px;">⏰ Limited Time</div>
     </div>
     <div class="pack-card" onclick="openPack('standard')">
       <div class="pack-icon">📦</div>
@@ -196,505 +239,589 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', syste
       <div class="pack-price">💎 50 · 5 cards</div>
     </div>
   </div>
-  <!-- Drop Rates -->
-  <details style="margin-top:16px; color:var(--text2); font-size:13px;">
-    <summary style="cursor:pointer; color:var(--text);">Drop Rates ▾</summary>
-    <div style="margin-top:8px; padding:12px; background:var(--surface); border-radius:8px;">
-      <div>Standard: Common 70% · VIP 20% · Diamond 9% · Legendary 1%</div>
-      <div style="margin-top:4px;">Premium: Common 50% · VIP 30% · Diamond 15% · Legendary 5%</div>
-      <div style="margin-top:4px;">Event: Common 40% · VIP 35% · Diamond 20% · Legendary 5%</div>
+  <details style="margin-top:12px;color:var(--text2);font-size:12px">
+    <summary style="cursor:pointer;color:var(--text)">Drop Rates ▾</summary>
+    <div style="margin-top:6px;padding:10px;background:var(--surface);border-radius:8px;line-height:1.6">
+      Standard: C70% V20% D9% L1%<br>Premium: C50% V30% D15% L5%<br>Event: C40% V35% D20% L5%
     </div>
   </details>
 </div>
 
-<!-- PACK OPENING SCREEN -->
+<!-- ===== PACK OPENING ===== -->
 <div class="screen" id="screen-opening">
   <div class="pack-opening" id="pack-opening-area">
-    <div class="pack-3d" id="pack-visual" onclick="revealCards()">
-      <span>TAP TO<br>OPEN</span>
-    </div>
+    <div class="pack-3d" onclick="revealCards()"><span>TAP TO<br>OPEN</span></div>
   </div>
   <div class="hidden" id="revealed-area">
-    <h3 style="text-align:center; margin-bottom:12px;">Your Cards!</h3>
+    <div class="section-title" style="justify-content:center">Your Cards!</div>
     <div class="revealed-cards" id="revealed-cards"></div>
-    <div style="display:flex; gap:8px; margin-top:16px;">
+    <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn btn-outline" onclick="quickSellCommons()">Sell Commons</button>
       <button class="btn btn-primary" onclick="keepAll()">Keep All</button>
     </div>
   </div>
 </div>
 
-<!-- COLLECTION SCREEN -->
+<!-- ===== COLLECTION ===== -->
 <div class="screen" id="screen-collection">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-    <h2>My Collection <span style="color:var(--text2); font-size:14px;" id="collection-count"></span></h2>
-  </div>
-  <div class="filter-tabs" id="filter-tabs">
-    <div class="filter-tab active" onclick="filterCards('all')">All</div>
-    <div class="filter-tab" onclick="filterCards('common')">Common</div>
-    <div class="filter-tab" onclick="filterCards('vip')">VIP</div>
-    <div class="filter-tab" onclick="filterCards('diamond')">Diamond</div>
-    <div class="filter-tab" onclick="filterCards('legendary')">Legendary</div>
+  <div class="section-title">My Collection <span style="color:var(--text2);font-size:12px" id="col-count"></span></div>
+  <div class="filter-tabs">
+    <div class="filter-tab active" onclick="filterCards('all',this)">All</div>
+    <div class="filter-tab" onclick="filterCards('common',this)">Common</div>
+    <div class="filter-tab" onclick="filterCards('vip',this)">VIP</div>
+    <div class="filter-tab" onclick="filterCards('diamond',this)">Diamond</div>
+    <div class="filter-tab" onclick="filterCards('legendary',this)">Legendary</div>
   </div>
   <div class="collection-grid" id="collection-grid"></div>
 </div>
 
-<!-- CARD DETAIL SCREEN -->
+<!-- ===== CARD DETAIL ===== -->
 <div class="screen" id="screen-detail">
-  <div style="cursor:pointer; margin-bottom:16px; color:var(--text2);" onclick="switchTab('collection')">← Back</div>
-  <div class="card-detail" id="card-detail-content"></div>
+  <div style="cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:12px" onclick="switchTab('collection')">← Back</div>
+  <div id="card-detail-content" style="text-align:center"></div>
 </div>
 
-<!-- MARKETPLACE SCREEN -->
+<!-- ===== BATTLE ===== -->
+<div class="screen" id="screen-battle">
+  <div style="cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:12px" onclick="switchTab('battle-menu')">← Back</div>
+  <div id="battle-content"></div>
+</div>
+
+<!-- ===== BATTLE MENU ===== -->
+<div class="screen" id="screen-battle-menu">
+  <div class="section-title">⚔️ Battle Arena</div>
+  <div class="card">
+    <div style="text-align:center">
+      <div style="font-size:13px;color:var(--text2)">Your Record</div>
+      <div style="font-size:20px;font-weight:700;margin:4px 0"><span style="color:var(--success)" id="battle-wins">0</span>W / <span style="color:var(--error)" id="battle-losses">0</span>L</div>
+      <div style="font-size:12px;color:var(--secondary)">🏆 <span id="rank-points">0</span> Rank Points</div>
+    </div>
+  </div>
+  <div class="section-title">Select 5 Cards for Battle</div>
+  <div class="collection-grid" id="battle-select-grid"></div>
+  <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:12px;color:var(--text2)">Selected: <span id="deck-count">0</span>/5</span>
+    <button class="btn btn-primary btn-sm" id="battle-btn" onclick="startBattle()" disabled>⚔️ Find Match</button>
+  </div>
+</div>
+
+<!-- ===== FUSION ===== -->
+<div class="screen" id="screen-fusion">
+  <div style="cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:12px" onclick="switchTab('more')">← Back</div>
+  <div class="section-title">🔮 Card Fusion</div>
+  <div style="text-align:center;color:var(--text2);font-size:12px;margin-bottom:12px">Combine 3 same-rarity cards → 1 higher rarity card</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0">
+    <div class="fusion-slots" id="fusion-slots">
+      <div class="fusion-slot" onclick="pickFusionCard(0)">+</div>
+      <div class="fusion-slot" onclick="pickFusionCard(1)">+</div>
+      <div class="fusion-slot" onclick="pickFusionCard(2)">+</div>
+    </div>
+    <div class="fusion-arrow">→</div>
+    <div class="fusion-result" id="fusion-result">?</div>
+  </div>
+  <div style="text-align:center;margin-bottom:12px">
+    <span style="font-size:12px;color:var(--text2)" id="fusion-cost"></span>
+  </div>
+  <button class="btn btn-primary" id="fuse-btn" onclick="fuseCards()" disabled>🔮 Fuse Cards</button>
+  <div class="section-title" style="margin-top:16px">Select Cards (same rarity)</div>
+  <div class="collection-grid" id="fusion-grid"></div>
+</div>
+
+<!-- ===== ACHIEVEMENTS ===== -->
+<div class="screen" id="screen-achievements">
+  <div style="cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:12px" onclick="switchTab('more')">← Back</div>
+  <div class="section-title">🏅 Achievements</div>
+  <div id="achievements-list"></div>
+</div>
+
+<!-- ===== BATTLE PASS ===== -->
+<div class="screen" id="screen-battlepass">
+  <div style="cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:12px" onclick="switchTab('more')">← Back</div>
+  <div class="section-title">🎫 Battle Pass — Season 1</div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+    <span>Level <span id="bp-level">1</span></span>
+    <span style="color:var(--text2)"><span id="bp-xp">0</span>/<span id="bp-xp-need">50</span> XP</span>
+  </div>
+  <div class="bp-xp-bar"><div class="bp-xp-fill" id="bp-xp-fill" style="width:0%"></div></div>
+  <div style="font-size:11px;color:var(--accent);margin-bottom:12px;text-align:center">✨ Premium Pass — 500 💎</div>
+  <div class="bp-track" id="bp-track"></div>
+</div>
+
+<!-- ===== MARKETPLACE ===== -->
 <div class="screen" id="screen-market">
-  <h2 style="margin-bottom:16px;">Marketplace</h2>
-  <div class="filter-tabs">
-    <div class="filter-tab active">All</div>
-    <div class="filter-tab">VIP</div>
-    <div class="filter-tab">Diamond</div>
-    <div class="filter-tab">Legendary</div>
-  </div>
+  <div class="section-title">🏪 Marketplace</div>
   <div id="market-listings"></div>
-  <button class="btn btn-primary" style="margin-top:12px;" onclick="listCardForSale()">+ List a Card</button>
 </div>
 
-<!-- MORE SCREEN -->
-<div class="screen" id="screen-more">
-  <h2 style="margin-bottom:16px;">More</h2>
-  <div class="card" style="cursor:pointer;" onclick="showLeaderboard()">🏆 Leaderboard</div>
-  <div class="card" style="cursor:pointer;" onclick="showToast('Coming soon!')">🎮 Events</div>
-  <div class="card" style="cursor:pointer;" onclick="showToast('Coming soon!')">💎 Diamond Store</div>
-  <div class="card" style="cursor:pointer;" onclick="showToast('Coming soon!')">🎨 Create Card</div>
-  <div class="card" style="cursor:pointer;" onclick="showToast('Coming soon!')">👤 Profile</div>
-</div>
-
-<!-- LEADERBOARD SCREEN -->
+<!-- ===== LEADERBOARD ===== -->
 <div class="screen" id="screen-leaderboard">
-  <div style="cursor:pointer; margin-bottom:16px; color:var(--text2);" onclick="switchTab('more')">← Back</div>
-  <h2 style="margin-bottom:16px;">🏆 Leaderboard</h2>
+  <div style="cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:12px" onclick="switchTab('more')">← Back</div>
+  <div class="section-title">🏆 Leaderboard</div>
   <div class="podium">
-    <div class="podium-item silver"><div style="font-size:24px;">🥈</div><div style="font-size:13px;">StarKnight</div><div style="color:var(--primary);">8,420</div></div>
-    <div class="podium-item gold"><div style="font-size:32px;">👑</div><div style="font-size:13px;">DragonLord</div><div style="color:var(--secondary);">12,350</div></div>
-    <div class="podium-item bronze"><div style="font-size:24px;">🥉</div><div style="font-size:13px;">PhoenixRay</div><div style="color:#CD7F32;">6,100</div></div>
+    <div class="podium-item silver"><div style="font-size:20px">🥈</div><div style="font-size:12px">StarKnight</div><div style="color:var(--primary);font-size:12px">8,420</div></div>
+    <div class="podium-item gold"><div style="font-size:24px">👑</div><div style="font-size:12px">DragonLord</div><div style="color:var(--secondary);font-size:12px">12,350</div></div>
+    <div class="podium-item bronze"><div style="font-size:20px">🥉</div><div style="font-size:12px">PhoenixRay</div><div style="color:#CD7F32;font-size:12px">6,100</div></div>
   </div>
-  <div id="leaderboard-list"></div>
-  <div class="card" style="margin-top:16px; text-align:center; border:1px solid var(--primary);">
-    <div style="color:var(--text2); font-size:13px;">Your Rank</div>
-    <div style="font-size:24px; font-weight:700; color:var(--primary);" id="my-rank">#--</div>
+  <div id="lb-list"></div>
+  <div class="card" style="text-align:center;border:1px solid var(--primary);margin-top:12px">
+    <div style="font-size:11px;color:var(--text2)">Your Rank</div>
+    <div style="font-size:22px;font-weight:700;color:var(--primary)" id="my-rank">#--</div>
   </div>
 </div>
 
-<!-- UPGRADE OVERLAY -->
-<div class="upgrade-overlay hidden" id="upgrade-overlay" onclick="this.classList.add('hidden')">
+<!-- ===== MORE ===== -->
+<div class="screen" id="screen-more">
+  <div class="section-title">More</div>
+  <div class="menu-item" onclick="switchTab('battle-menu')"><span class="mi-icon">⚔️</span><span class="mi-label">Battle Arena</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="switchTab('fusion')"><span class="mi-icon">🔮</span><span class="mi-label">Card Fusion</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="switchTab('achievements')"><span class="mi-icon">🏅</span><span class="mi-label">Achievements</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="switchTab('battlepass')"><span class="mi-icon">🎫</span><span class="mi-label">Battle Pass</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="switchTab('leaderboard')"><span class="mi-icon">🏆</span><span class="mi-label">Leaderboard</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="showToast('Coming soon!')"><span class="mi-icon">👥</span><span class="mi-label">Guild</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="showToast('Coming soon!')"><span class="mi-icon">🔄</span><span class="mi-label">Trading</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="showToast('Coming soon!')"><span class="mi-icon">💎</span><span class="mi-label">Diamond Store</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="showToast('Coming soon!')"><span class="mi-icon">🖼️</span><span class="mi-label">Card Frames</span><span class="mi-arrow">›</span></div>
+  <div class="menu-item" onclick="showToast('Coming soon!')"><span class="mi-icon">👤</span><span class="mi-label">Profile</span><span class="mi-arrow">›</span></div>
+</div>
+
+<!-- ===== OVERLAYS ===== -->
+<div class="overlay hidden" id="upgrade-overlay" onclick="this.classList.add('hidden')">
   <div class="particles" id="particles"></div>
-  <div class="upgrade-result" id="upgrade-result-text"></div>
-  <div style="margin-top:12px; color:var(--text2);">Tap to continue</div>
+  <div class="overlay-result" id="upgrade-result"></div>
+  <div style="margin-top:10px;color:var(--text2);font-size:12px">Tap to continue</div>
 </div>
 
-<!-- Bottom Nav -->
+<div class="overlay hidden" id="battle-overlay" onclick="this.classList.add('hidden')">
+  <div class="overlay-result" id="battle-result"></div>
+  <div style="margin-top:8px;font-size:14px" id="battle-reward"></div>
+  <div style="margin-top:10px;color:var(--text2);font-size:12px">Tap to continue</div>
+</div>
+
+<div class="overlay hidden" id="fusion-overlay" onclick="this.classList.add('hidden')">
+  <div class="particles" id="fusion-particles"></div>
+  <div class="overlay-result" id="fusion-result-text"></div>
+  <div style="margin-top:10px;color:var(--text2);font-size:12px">Tap to continue</div>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
 <div class="bottom-nav">
   <div class="nav-item active" onclick="switchTab('home')"><span class="icon">🏠</span>Home</div>
   <div class="nav-item" onclick="switchTab('packs')"><span class="icon">🎴</span>Packs</div>
-  <div class="nav-item" onclick="switchTab('collection')"><span class="icon">📚</span>Collection</div>
+  <div class="nav-item" onclick="switchTab('collection')"><span class="icon">📚</span>Cards</div>
   <div class="nav-item" onclick="switchTab('market')"><span class="icon">🏪</span>Market</div>
   <div class="nav-item" onclick="switchTab('more')"><span class="icon">⋯</span>More</div>
 </div>
 
 <script>
-// ============ GAME STATE ============
-const CARD_NAMES = {
-  monster: ['Fire Dragon', 'Forest Wolf', 'Crystal Golem', 'Phoenix Rising', 'Shadow Serpent', 'Thunder Bear', 'Ice Wyrm', 'Lava Titan', 'Storm Eagle', 'Void Spider'],
-  hero: ['Shadow Knight', 'Thunder Mage', 'Void Assassin', 'Holy Paladin', 'Wind Archer', 'Frost Queen', 'Dark Warlock', 'Iron Guardian', 'Light Priest', 'Storm Samurai'],
-  spell: ['Ice Shield', 'Healing Light', 'Storm Blast', 'Fire Nova', 'Dark Curse', 'Wind Rush', 'Earth Wall', 'Lightning Chain', 'Poison Cloud', 'Time Warp']
-};
-const EMOJIS = {
-  monster: ['🐉','🐺','💎','🦅','🐍','🐻','❄️','🌋','⚡','🕷️'],
-  hero: ['⚔️','🧙','🗡️','🛡️','🏹','👸','🧛','🤖','😇','⛩️'],
-  spell: ['🛡️','✨','🌪️','🔥','💀','💨','🪨','⚡','☠️','⏳']
-};
-const RARITIES = ['common','vip','diamond','legendary'];
-const RARITY_COLORS = { common:'#B0BEC5', vip:'#4FC3F7', diamond:'#E040FB', legendary:'#FFD54F' };
-const RARITY_MULT = { common:1, vip:1.5, diamond:2.5, legendary:4 };
-const SELL_PRICES = { common:50, vip:200, diamond:800, legendary:3000 };
-const DROP_RATES = {
-  standard: [0.70, 0.20, 0.09, 0.01],
-  premium: [0.50, 0.30, 0.15, 0.05],
-  event: [0.40, 0.35, 0.20, 0.05]
-};
-const UPGRADE_RATES = { common:0.60, vip:0.40, diamond:0.20 };
-const UPGRADE_COSTS = { common:200, vip:500, diamond:1500 };
-const PITY_BONUS = { vip:0.05, diamond:0.04, legendary:0.03 };
+// ========== CONSTANTS ==========
+const NAMES={monster:['Fire Dragon','Forest Wolf','Crystal Golem','Phoenix Rising','Shadow Serpent','Thunder Bear','Ice Wyrm','Lava Titan','Storm Eagle','Void Spider'],hero:['Shadow Knight','Thunder Mage','Void Assassin','Holy Paladin','Wind Archer','Frost Queen','Dark Warlock','Iron Guardian','Light Priest','Storm Samurai'],spell:['Ice Shield','Healing Light','Storm Blast','Fire Nova','Dark Curse','Wind Rush','Earth Wall','Lightning Chain','Poison Cloud','Time Warp']};
+const EMOJI={monster:['🐉','🐺','💎','🦅','🐍','🐻','❄️','🌋','⚡','🕷️'],hero:['⚔️','🧙','🗡️','🛡️','🏹','👸','🧛','🤖','😇','⛩️'],spell:['🛡️','✨','🌪️','🔥','💀','💨','🪨','⚡','☠️','⏳']};
+const LORE={monster:['Born from ancient flames','Stalks the misty highlands','Forged from pure crystal','Reborn in golden fire','Slithers through shadows','Roars with thunder','Frozen for millennia','Erupts with rage','Rides the storm','Weaves dimensional webs'],hero:['Sworn to darkness','Master of storms','Steps between worlds','Champion of light','Never misses a mark','Rules the frozen north','Pacts with demons','Forged in steel','Channels divine power','Follows the way of storms'],spell:['Impenetrable barrier','Mends all wounds','Devastates all in its path','Engulfs everything','Drains life force','Speed of wind','Unbreakable defense','Strikes thrice','Deadly mist','Bends reality']};
+const RARITIES=['common','vip','diamond','legendary'];
+const R_COLORS={common:'#B0BEC5',vip:'#4FC3F7',diamond:'#E040FB',legendary:'#FFD54F'};
+const R_MULT={common:1,vip:1.5,diamond:2.5,legendary:4};
+const SELL={common:50,vip:200,diamond:800,legendary:3000};
+const DROPS={standard:[.70,.20,.09,.01],premium:[.50,.30,.15,.05],event:[.40,.35,.20,.05]};
+const UPG_RATE={common:.60,vip:.40,diamond:.20};
+const UPG_COST={common:200,vip:500,diamond:1500};
+const PITY_B={vip:.05,diamond:.04,legendary:.03};
+const FUSE_COST={common:100,vip:300,diamond:1000};
+const TYPE_ADV={monster:'spell',spell:'hero',hero:'monster'};
+const DAILY=[{coins:100},{coins:150},{coins:200,item:'🍀'},{coins:300},{coins:500},{coins:500,item:'🛡️'},{coins:1000,diamonds:5}];
 
-let state = {
-  coins: 2500, diamonds: 60,
-  cards: [], collection: [],
-  dailyStreak: 3, dailyClaimed: false,
-  upgradesLeft: 5,
-  pityCounter: { vip:0, diamond:0, legendary:0 },
-  currentFilter: 'all'
-};
+// ========== STATE ==========
+let S={coins:2500,diamonds:60,cards:[],filter:'all',dailyStreak:3,dailyClaimed:false,upgradesLeft:5,
+  pity:{vip:0,diamond:0,legendary:0},packPity:0,
+  battleWins:0,battleLosses:0,rankPoints:0,
+  bpLevel:1,bpXp:0,bpPremium:false,bpClaimed:[],
+  achievements:{packs_opened:0,legendaries:0,battles_won:0,upgrades_ok:0,cards_sold:0,fusions:0},
+  fusionSlots:[null,null,null],battleDeck:[]};
 
-// ============ UTILITIES ============
-function rollRarity(type) {
-  const rates = DROP_RATES[type];
-  const r = Math.random();
-  let cum = 0;
-  for (let i = 0; i < rates.length; i++) { cum += rates[i]; if (r < cum) return RARITIES[i]; }
-  return 'common';
+// ========== SOUND ==========
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let actx;
+function snd(freq,dur,type='sine'){
+  if(!actx)actx=new AudioCtx();
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.value=.1;
+  o.connect(g);g.connect(actx.destination);
+  o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);
+  o.stop(actx.currentTime+dur);
+}
+function sndClick(){snd(800,.08)}
+function sndFlip(){snd(1200,.15,'triangle')}
+function sndSuccess(){snd(523,.1);setTimeout(()=>snd(659,.1),100);setTimeout(()=>snd(784,.2),200)}
+function sndFail(){snd(200,.3,'sawtooth')}
+function sndLegendary(){snd(523,.15);setTimeout(()=>snd(659,.15),150);setTimeout(()=>snd(784,.15),300);setTimeout(()=>snd(1047,.3),450)}
+function sndCoin(){snd(1500,.05);setTimeout(()=>snd(2000,.05),50)}
+
+// ========== UTILITIES ==========
+function rollRarity(type){const r=DROPS[type],v=Math.random();let c=0;for(let i=0;i<r.length;i++){c+=r[i];if(v<c)return RARITIES[i]}return'common'}
+function genCard(type){
+  let rarity=rollRarity(type);
+  // Pity system
+  S.packPity++;
+  if(S.packPity>=100)rarity='legendary';
+  else if(S.packPity>=90){const boost=(S.packPity-90)*.05;if(Math.random()<boost)rarity='legendary';}
+  if(rarity==='legendary'){S.packPity=0;S.achievements.legendaries++;}
+  const cats=Object.keys(NAMES),cat=cats[Math.floor(Math.random()*cats.length)],idx=Math.floor(Math.random()*NAMES[cat].length);
+  const seed=.9+Math.random()*.2,power=Math.round(100*R_MULT[rarity]*seed);
+  return{id:Date.now()+Math.random(),name:NAMES[cat][idx],cat,rarity,power,seed,emoji:EMOJI[cat][idx],lore:LORE[cat][idx],locked:false,catIdx:idx};
+}
+function updateUI(){
+  document.getElementById('coins').textContent=S.coins.toLocaleString();
+  document.getElementById('diamonds').textContent=S.diamonds;
+  document.getElementById('upgrade-counter').textContent=`${S.upgradesLeft}/5`;
+  document.getElementById('col-count').textContent=`(${S.cards.length})`;
+  document.getElementById('pity-count').textContent=S.packPity;
+  document.getElementById('pity-fill').style.width=S.packPity+'%';
+  document.getElementById('battle-wins').textContent=S.battleWins;
+  document.getElementById('battle-losses').textContent=S.battleLosses;
+  document.getElementById('rank-points').textContent=S.rankPoints;
+  const tp=S.cards.reduce((s,c)=>s+c.power,0);
+  const rank=tp>0?Math.max(1,50-Math.floor(tp/100)):'--';
+  document.getElementById('home-rank').textContent=`#${rank}`;
+  document.getElementById('my-rank').textContent=`#${rank}`;
+  renderStreak();renderRecent();renderBP();
+}
+function showToast(m,t='success'){const e=document.createElement('div');e.className='toast';if(t==='error')e.style.background='var(--error)';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}
+function spawnParticles(el,color,n=15){el.innerHTML='';for(let i=0;i<n;i++){const p=document.createElement('div');p.className='particle';p.style.background=color;p.style.left='50%';p.style.top='50%';p.style.setProperty('--dx',`${(Math.random()-.5)*250}px`);p.style.setProperty('--dy',`${(Math.random()-.5)*250}px`);el.appendChild(p)}}
+function addBPXp(amount){S.bpXp+=amount;while(S.bpXp>=50){S.bpXp-=50;S.bpLevel++;showToast(`Battle Pass Level ${S.bpLevel}!`)}}
+
+// ========== NAVIGATION ==========
+function switchTab(tab){
+  sndClick();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(`screen-${tab}`)?.classList.add('active');
+  const tabs=['home','packs','collection','market','more'];
+  const idx=tabs.indexOf(tab);
+  if(idx>=0)document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  if(tab==='collection')renderCollection();
+  if(tab==='market')renderMarket();
+  if(tab==='battle-menu')renderBattleSelect();
+  if(tab==='fusion')renderFusion();
+  if(tab==='achievements')renderAchievements();
+  if(tab==='leaderboard')renderLeaderboard();
+  if(tab==='battlepass')renderBP();
 }
 
-function generateCard(packType) {
-  const rarity = rollRarity(packType);
-  const cats = Object.keys(CARD_NAMES);
-  const cat = cats[Math.floor(Math.random() * cats.length)];
-  const idx = Math.floor(Math.random() * CARD_NAMES[cat].length);
-  const base = 100;
-  const seed = 0.9 + Math.random() * 0.2;
-  const power = Math.round(base * RARITY_MULT[rarity] * seed);
-  return { id: Date.now() + Math.random(), name: CARD_NAMES[cat][idx], category: cat, rarity, power, powerSeed: seed, emoji: EMOJIS[cat][idx], locked: false };
+// ========== DAILY ==========
+function renderStreak(){
+  const el=document.getElementById('streak-dots');el.innerHTML='';
+  for(let i=0;i<7;i++){const d=document.createElement('div');d.className='streak-dot';if(i<S.dailyStreak)d.classList.add('claimed');if(i===S.dailyStreak&&!S.dailyClaimed)d.classList.add('current');d.textContent=i+1;el.appendChild(d)}
+  const r=DAILY[S.dailyStreak%7];let p=`🪙${r.coins}`;if(r.diamonds)p+=` 💎${r.diamonds}`;if(r.item)p+=` ${r.item}`;
+  document.getElementById('reward-preview').textContent=p;
+  const b=document.getElementById('claim-btn');b.disabled=S.dailyClaimed;b.textContent=S.dailyClaimed?'Claimed ✓':'Claim';
+}
+function claimDaily(){
+  if(S.dailyClaimed)return;sndCoin();
+  const r=DAILY[S.dailyStreak%7];S.coins+=r.coins;if(r.diamonds)S.diamonds+=r.diamonds;
+  S.dailyClaimed=true;S.dailyStreak=(S.dailyStreak+1)%7;
+  addBPXp(5);showToast(`+${r.coins} coins!`);updateUI();
 }
 
-function updateUI() {
-  document.getElementById('coins').textContent = state.coins.toLocaleString();
-  document.getElementById('diamonds').textContent = state.diamonds;
-  document.getElementById('upgrade-counter').textContent = `${state.upgradesLeft}/5 left`;
-  document.getElementById('collection-count').textContent = `(${state.collection.length})`;
-  renderStreak();
-  renderRecentCards();
-  renderCollection();
-  renderMarket();
-}
-
-function showToast(msg, type='success') {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  if (type === 'error') t.style.background = 'var(--error)';
-  t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2000);
-}
-
-// ============ NAVIGATION ============
-function switchTab(tab) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  const screenId = `screen-${tab}`;
-  document.getElementById(screenId)?.classList.add('active');
-  const tabs = ['home','packs','collection','market','more'];
-  const idx = tabs.indexOf(tab);
-  if (idx >= 0) document.querySelectorAll('.nav-item')[idx].classList.add('active');
-  if (tab === 'collection') renderCollection();
-  if (tab === 'market') renderMarket();
-}
-
-// ============ DAILY REWARD ============
-const DAILY_REWARDS = [
-  { coins: 100 }, { coins: 150 }, { coins: 200, item: '🍀 Lucky Charm' },
-  { coins: 300 }, { coins: 500 }, { coins: 500, item: '🛡️ Shield' },
-  { coins: 1000, diamonds: 5 }
-];
-
-function renderStreak() {
-  const el = document.getElementById('streak-dots');
-  el.innerHTML = '';
-  for (let i = 0; i < 7; i++) {
-    const dot = document.createElement('div');
-    dot.className = 'streak-dot';
-    if (i < state.dailyStreak) dot.classList.add('claimed');
-    if (i === state.dailyStreak && !state.dailyClaimed) dot.classList.add('current');
-    dot.textContent = i + 1;
-    el.appendChild(dot);
-  }
-  const reward = DAILY_REWARDS[state.dailyStreak % 7];
-  let preview = `🪙 ${reward.coins}`;
-  if (reward.diamonds) preview += ` + 💎 ${reward.diamonds}`;
-  if (reward.item) preview += ` + ${reward.item}`;
-  document.getElementById('reward-preview').textContent = preview;
-  document.getElementById('claim-btn').disabled = state.dailyClaimed;
-  document.getElementById('claim-btn').textContent = state.dailyClaimed ? 'Claimed ✓' : 'Claim';
-}
-
-function claimDaily() {
-  if (state.dailyClaimed) return;
-  const reward = DAILY_REWARDS[state.dailyStreak % 7];
-  state.coins += reward.coins;
-  if (reward.diamonds) state.diamonds += reward.diamonds;
-  state.dailyClaimed = true;
-  state.dailyStreak = (state.dailyStreak + 1) % 7;
-  showToast(`+${reward.coins} coins${reward.diamonds ? ` +${reward.diamonds} diamonds` : ''}!`);
-  updateUI();
-}
-
-// ============ PACK OPENING ============
-let currentPack = [];
-
-function openPack(type) {
-  const costs = { standard: { amount: 500, currency: 'coins' }, premium: { amount: 50, currency: 'diamonds' }, event: { amount: 30, currency: 'diamonds' } };
-  const cost = costs[type];
-  if (state[cost.currency] < cost.amount) { showToast(`Not enough ${cost.currency}!`, 'error'); return; }
-  state[cost.currency] -= cost.amount;
-  const count = type === 'event' ? 3 : 5;
-  currentPack = [];
-  for (let i = 0; i < count; i++) currentPack.push(generateCard(type));
-
+// ========== PACKS ==========
+let currentPack=[];
+function openPack(type){
+  sndClick();
+  const costs={standard:{a:500,c:'coins'},premium:{a:50,c:'diamonds'},event:{a:30,c:'diamonds'}},cost=costs[type];
+  if(S[cost.c]<cost.a){showToast(`Not enough ${cost.c}!`,'error');return}
+  S[cost.c]-=cost.a;S.achievements.packs_opened++;addBPXp(10);
+  const count=type==='event'?3:5;currentPack=[];
+  for(let i=0;i<count;i++)currentPack.push(genCard(type));
   document.getElementById('pack-opening-area').classList.remove('hidden');
   document.getElementById('revealed-area').classList.add('hidden');
-  document.getElementById('pack-visual').style.animation = 'shake 0.5s infinite';
-  switchTab('opening');
-  updateUI();
+  switchTab('opening');updateUI();
 }
-
-function revealCards() {
+function revealCards(){
+  sndFlip();
   document.getElementById('pack-opening-area').classList.add('hidden');
   document.getElementById('revealed-area').classList.remove('hidden');
-  const grid = document.getElementById('revealed-cards');
-  grid.innerHTML = '';
-  currentPack.forEach((card, i) => {
-    const tile = createCardTile(card, true);
-    tile.style.opacity = '0';
-    tile.style.transform = 'scale(0.5) rotateY(180deg)';
-    grid.appendChild(tile);
-    setTimeout(() => {
-      tile.style.transition = 'all 0.5s ease-out';
-      tile.style.opacity = '1';
-      tile.style.transform = 'scale(1) rotateY(0deg)';
-      if (card.rarity === 'legendary') {
-        tile.style.animation = 'pulse 1s infinite';
-      }
-    }, i * 300);
+  const g=document.getElementById('revealed-cards');g.innerHTML='';
+  currentPack.forEach((c,i)=>{
+    const t=mkTile(c,true);t.style.opacity='0';t.style.transform='scale(.5) rotateY(180deg)';g.appendChild(t);
+    setTimeout(()=>{t.style.transition='all .5s ease-out';t.style.opacity='1';t.style.transform='scale(1)';
+      if(c.rarity==='legendary'){sndLegendary();t.style.animation='pulse 1s infinite'}
+      else if(c.rarity==='diamond')sndFlip();
+    },i*300);
   });
 }
+function quickSellCommons(){let n=0;currentPack=currentPack.filter(c=>{if(c.rarity==='common'){S.coins+=SELL.common;n++;S.achievements.cards_sold++;return false}return true});currentPack.forEach(c=>S.cards.push(c));sndCoin();showToast(`Sold ${n} commons for ${n*50} coins!`);currentPack=[];switchTab('collection');updateUI()}
+function keepAll(){currentPack.forEach(c=>S.cards.push(c));showToast(`+${currentPack.length} cards!`);currentPack=[];switchTab('collection');updateUI()}
 
-function quickSellCommons() {
-  let sold = 0;
-  currentPack = currentPack.filter(c => {
-    if (c.rarity === 'common') { state.coins += SELL_PRICES.common; sold++; return false; }
-    return true;
-  });
-  currentPack.forEach(c => state.collection.push(c));
-  showToast(`Sold ${sold} commons for ${sold * 50} coins! Kept ${currentPack.length} cards.`);
-  currentPack = [];
-  switchTab('collection');
-  updateUI();
+// ========== COLLECTION ==========
+function mkTile(c,small=false){
+  const d=document.createElement('div');d.className=`card-tile ${c.rarity}`;
+  d.innerHTML=`<div class="card-art">${c.emoji}</div><div class="card-name">${c.name}</div><div class="card-power">⚡${c.power}</div>`;
+  if(!small)d.onclick=()=>showDetail(c);
+  return d;
+}
+function filterCards(r,el){S.filter=r;document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');renderCollection()}
+function renderCollection(){
+  const g=document.getElementById('collection-grid');g.innerHTML='';
+  let cards=S.cards;if(S.filter!=='all')cards=cards.filter(c=>c.rarity===S.filter);
+  cards.sort((a,b)=>b.power-a.power);
+  if(!cards.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text2);padding:30px;font-size:13px">No cards yet! Open some packs 🎴</div>';return}
+  cards.forEach(c=>g.appendChild(mkTile(c)));
+}
+function renderRecent(){
+  const el=document.getElementById('recent-cards');el.innerHTML='';
+  const r=S.cards.slice(-5).reverse();
+  if(!r.length){el.innerHTML='<span style="color:var(--text2);font-size:12px">Open packs to start!</span>';return}
+  r.forEach(c=>{const t=mkTile(c,true);t.style.minWidth='72px';t.style.width='72px';el.appendChild(t)});
 }
 
-function keepAll() {
-  currentPack.forEach(c => state.collection.push(c));
-  showToast(`Added ${currentPack.length} cards to collection!`);
-  currentPack = [];
-  switchTab('collection');
-  updateUI();
-}
-
-// ============ COLLECTION ============
-function createCardTile(card, small = false) {
-  const div = document.createElement('div');
-  div.className = `card-tile ${card.rarity}`;
-  div.innerHTML = `
-    <div class="card-art" style="border-color:${RARITY_COLORS[card.rarity]}">${card.emoji}</div>
-    <div class="card-name">${card.name}</div>
-    <div class="card-power">⚡${card.power}</div>
-  `;
-  if (!small) div.onclick = () => showCardDetail(card);
-  return div;
-}
-
-function filterCards(rarity) {
-  state.currentFilter = rarity;
-  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-  event.target.classList.add('active');
-  renderCollection();
-}
-
-function renderCollection() {
-  const grid = document.getElementById('collection-grid');
-  grid.innerHTML = '';
-  let cards = state.collection;
-  if (state.currentFilter !== 'all') cards = cards.filter(c => c.rarity === state.currentFilter);
-  cards.sort((a, b) => b.power - a.power);
-  if (cards.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text2); padding:40px;">No cards yet! Open some packs 🎴</div>';
-    return;
-  }
-  cards.forEach(c => grid.appendChild(createCardTile(c)));
-}
-
-function renderRecentCards() {
-  const el = document.getElementById('recent-cards');
-  el.innerHTML = '';
-  const recent = state.collection.slice(-5).reverse();
-  if (recent.length === 0) { el.innerHTML = '<span style="color:var(--text2); font-size:13px;">Open packs to get cards!</span>'; return; }
-  recent.forEach(c => {
-    const tile = createCardTile(c, true);
-    tile.style.minWidth = '80px';
-    tile.style.width = '80px';
-    el.appendChild(tile);
-  });
-}
-
-// ============ CARD DETAIL + UPGRADE ============
-function showCardDetail(card) {
-  const nextRarity = RARITIES[RARITIES.indexOf(card.rarity) + 1];
-  const isMax = !nextRarity;
-  const pity = state.pityCounter[nextRarity] || 0;
-  const baseRate = UPGRADE_RATES[card.rarity] || 0;
-  const pityRate = PITY_BONUS[nextRarity] || 0;
-  const totalRate = Math.min(baseRate + pity * pityRate, 0.95);
-  const cost = UPGRADE_COSTS[card.rarity] || 0;
-
-  document.getElementById('card-detail-content').innerHTML = `
-    <div class="art-large" style="border: 3px solid ${RARITY_COLORS[card.rarity]}; box-shadow: 0 0 30px ${RARITY_COLORS[card.rarity]}40;">${card.emoji}</div>
-    <h2>${card.name}</h2>
-    <div style="margin:8px 0;">
-      <span class="rarity-badge" style="background:${RARITY_COLORS[card.rarity]}30; color:${RARITY_COLORS[card.rarity]};">${card.rarity.toUpperCase()}</span>
-    </div>
-    <div style="font-size:20px; margin:8px 0;">⚡ Power: <strong>${card.power}</strong></div>
-    ${isMax ? '<div class="rarity-badge" style="background:rgba(255,213,79,0.2); color:var(--secondary); margin:16px 0; font-size:16px; padding:8px 20px;">👑 MAX RARITY</div>' : `
+// ========== DETAIL + UPGRADE ==========
+function showDetail(card){
+  const next=RARITIES[RARITIES.indexOf(card.rarity)+1],isMax=!next;
+  const pity=S.pity[next]||0,base=UPG_RATE[card.rarity]||0,pb=PITY_B[next]||0;
+  const total=Math.min(base+pity*pb,.95),cost=UPG_COST[card.rarity]||0;
+  document.getElementById('card-detail-content').innerHTML=`
+    <div class="art-large" style="border:3px solid ${R_COLORS[card.rarity]};box-shadow:0 0 25px ${R_COLORS[card.rarity]}40">${card.emoji}</div>
+    <h3 style="font-size:18px">${card.name}</h3>
+    <div style="margin:6px 0"><span class="rarity-badge" style="background:${R_COLORS[card.rarity]}25;color:${R_COLORS[card.rarity]}">${card.rarity.toUpperCase()}</span></div>
+    <div style="font-size:18px;margin:6px 0">⚡ ${card.power}</div>
+    <div style="font-size:12px;color:var(--text2);font-style:italic;margin:8px 20px">"${card.lore||'A mysterious card...'}"</div>
+    ${isMax?'<div class="rarity-badge" style="background:rgba(255,213,79,.15);color:var(--secondary);margin:12px 0;padding:8px 16px">👑 MAX RARITY</div>':`
     <div class="upgrade-section">
-      <div style="color:var(--text2); font-size:13px; margin-bottom:4px;">Upgrade to <span style="color:${RARITY_COLORS[nextRarity]};">${nextRarity.toUpperCase()}</span></div>
-      <div class="rate-display">${Math.round(totalRate * 100)}%</div>
-      <div class="rate-breakdown">Base ${Math.round(baseRate * 100)}%${pity > 0 ? ` + Pity ${Math.round(pity * pityRate * 100)}%` : ''}</div>
-      <div style="color:var(--text2); font-size:13px; margin-bottom:12px;">Cost: 🪙 ${cost}</div>
-      <button class="btn btn-primary" onclick="upgradeCard('${card.id}')" ${state.upgradesLeft <= 0 || state.coins < cost ? 'disabled' : ''}>
-        ⚡ UPGRADE
-      </button>
+      <div style="color:var(--text2);font-size:12px;margin-bottom:2px">Upgrade to <span style="color:${R_COLORS[next]}">${next.toUpperCase()}</span></div>
+      <div class="rate-display">${Math.round(total*100)}%</div>
+      <div class="rate-breakdown">Base ${Math.round(base*100)}%${pity>0?` + Pity ${Math.round(pity*pb*100)}%`:''}</div>
+      <div style="color:var(--text2);font-size:12px;margin-bottom:10px">Cost: 🪙 ${cost}</div>
+      <button class="btn btn-primary" onclick="upgrade('${card.id}')" ${S.upgradesLeft<=0||S.coins<cost?'disabled':''}>⚡ UPGRADE</button>
     </div>`}
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn btn-outline" onclick="sellCard('${card.id}')">Sell: 🪙 ${SELL_PRICES[card.rarity]}</button>
-      <button class="btn btn-outline" onclick="toggleLock('${card.id}')">${card.locked ? '🔓 Unlock' : '🔒 Lock'}</button>
-    </div>
-  `;
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <button class="btn btn-outline" onclick="sell('${card.id}')">Sell 🪙${SELL[card.rarity]}</button>
+      <button class="btn btn-outline" onclick="lock('${card.id}')">${card.locked?'🔓':'🔒'}</button>
+    </div>`;
   switchTab('detail');
 }
-
-function upgradeCard(cardId) {
-  const card = state.collection.find(c => c.id == cardId);
-  if (!card || state.upgradesLeft <= 0) return;
-  const nextRarity = RARITIES[RARITIES.indexOf(card.rarity) + 1];
-  if (!nextRarity) return;
-  const cost = UPGRADE_COSTS[card.rarity];
-  if (state.coins < cost) { showToast('Not enough coins!', 'error'); return; }
-
-  state.coins -= cost;
-  state.upgradesLeft--;
-  const pity = state.pityCounter[nextRarity] || 0;
-  const baseRate = UPGRADE_RATES[card.rarity];
-  const pityRate = PITY_BONUS[nextRarity];
-  const totalRate = Math.min(baseRate + pity * pityRate, 0.95);
-
-  const overlay = document.getElementById('upgrade-overlay');
-  const resultText = document.getElementById('upgrade-result-text');
-  const particles = document.getElementById('particles');
-  particles.innerHTML = '';
-
-  if (Math.random() < totalRate) {
-    // SUCCESS
-    card.rarity = nextRarity;
-    card.power = Math.round(100 * RARITY_MULT[nextRarity] * card.powerSeed);
-    state.pityCounter[nextRarity] = 0;
-    resultText.textContent = '✨ SUCCESS! ✨';
-    resultText.style.color = RARITY_COLORS[nextRarity];
-    for (let i = 0; i < 20; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.background = RARITY_COLORS[nextRarity];
-      p.style.left = '50%'; p.style.top = '50%';
-      p.style.setProperty('--dx', `${(Math.random()-0.5)*300}px`);
-      p.style.setProperty('--dy', `${(Math.random()-0.5)*300}px`);
-      particles.appendChild(p);
-    }
-    showToast(`Upgraded to ${nextRarity.toUpperCase()}!`);
-  } else {
-    // FAIL
-    state.pityCounter[nextRarity] = (state.pityCounter[nextRarity] || 0) + 1;
-    if (Math.random() < 0.5 && RARITIES.indexOf(card.rarity) > 0) {
-      const prevRarity = RARITIES[RARITIES.indexOf(card.rarity) - 1];
-      card.rarity = prevRarity;
-      card.power = Math.round(100 * RARITY_MULT[prevRarity] * card.powerSeed);
-      resultText.textContent = '💔 DOWNGRADED';
-      resultText.style.color = 'var(--error)';
-    } else {
-      resultText.textContent = '❌ FAILED';
-      resultText.style.color = 'var(--error)';
-    }
+function upgrade(id){
+  const card=S.cards.find(c=>c.id==id);if(!card||S.upgradesLeft<=0)return;
+  const next=RARITIES[RARITIES.indexOf(card.rarity)+1];if(!next)return;
+  const cost=UPG_COST[card.rarity];if(S.coins<cost){showToast('Not enough!','error');return}
+  S.coins-=cost;S.upgradesLeft--;addBPXp(5);
+  const pity=S.pity[next]||0,base=UPG_RATE[card.rarity],pb=PITY_B[next],total=Math.min(base+pity*pb,.95);
+  const ov=document.getElementById('upgrade-overlay'),rt=document.getElementById('upgrade-result'),pt=document.getElementById('particles');
+  if(Math.random()<total){
+    card.rarity=next;card.power=Math.round(100*R_MULT[next]*card.seed);S.pity[next]=0;S.achievements.upgrades_ok++;
+    rt.textContent='✨ SUCCESS! ✨';rt.style.color=R_COLORS[next];spawnParticles(pt,R_COLORS[next]);sndSuccess();
+  }else{
+    S.pity[next]=(S.pity[next]||0)+1;
+    if(Math.random()<.5&&RARITIES.indexOf(card.rarity)>0){
+      const prev=RARITIES[RARITIES.indexOf(card.rarity)-1];card.rarity=prev;card.power=Math.round(100*R_MULT[prev]*card.seed);
+      rt.textContent='💔 DOWNGRADED';rt.style.color='var(--error)';
+    }else{rt.textContent='❌ FAILED';rt.style.color='var(--error)'}
+    pt.innerHTML='';sndFail();
   }
+  ov.classList.remove('hidden');updateUI();setTimeout(()=>showDetail(card),100);
+}
+function sell(id){const c=S.cards.find(x=>x.id==id);if(!c||c.locked){showToast('Locked!','error');return}S.coins+=SELL[c.rarity];S.cards=S.cards.filter(x=>x.id!=id);S.achievements.cards_sold++;sndCoin();showToast(`+${SELL[c.rarity]} coins!`);switchTab('collection');updateUI()}
+function lock(id){const c=S.cards.find(x=>x.id==id);if(c){c.locked=!c.locked;showDetail(c)}}
 
-  overlay.classList.remove('hidden');
-  updateUI();
-  setTimeout(() => showCardDetail(card), 100);
+// ========== BATTLE ==========
+function renderBattleSelect(){
+  S.battleDeck=[];
+  const g=document.getElementById('battle-select-grid');g.innerHTML='';
+  S.cards.sort((a,b)=>b.power-a.power).forEach(c=>{
+    const t=mkTile(c,true);
+    t.onclick=()=>{
+      sndClick();
+      if(S.battleDeck.includes(c.id)){S.battleDeck=S.battleDeck.filter(x=>x!==c.id);t.classList.remove('selected')}
+      else if(S.battleDeck.length<5){S.battleDeck.push(c.id);t.classList.add('selected')}
+      document.getElementById('deck-count').textContent=S.battleDeck.length;
+      document.getElementById('battle-btn').disabled=S.battleDeck.length!==5;
+    };
+    g.appendChild(t);
+  });
+  document.getElementById('deck-count').textContent='0';
+  document.getElementById('battle-btn').disabled=true;
+}
+function startBattle(){
+  sndClick();
+  const myCards=S.battleDeck.map(id=>S.cards.find(c=>c.id===id)).filter(Boolean);
+  const oppCards=[];for(let i=0;i<5;i++)oppCards.push(genCard('premium'));
+  let myWins=0,oppWins=0,rounds=[];
+  for(let i=0;i<5;i++){
+    const mc=myCards[i],oc=oppCards[i];
+    let myPow=mc.power,opPow=oc.power;
+    if(TYPE_ADV[mc.cat]===oc.cat)myPow*=1.3;
+    if(TYPE_ADV[oc.cat]===mc.cat)opPow*=1.3;
+    const win=myPow>=opPow;if(win)myWins++;else oppWins++;
+    rounds.push({mc,oc,win,myPow:Math.round(myPow),opPow:Math.round(opPow)});
+  }
+  const won=myWins>=3;
+  if(won){S.battleWins++;S.coins+=100;S.rankPoints+=10;S.achievements.battles_won++;addBPXp(20)}
+  else{S.battleLosses++;S.coins+=20;S.rankPoints+=2}
+
+  let html='<div class="battle-arena">';
+  rounds.forEach((r,i)=>{
+    html+=`<div class="round-result ${r.win?'win':'lose'}">
+      <span>${r.mc.emoji} ${r.mc.name} (${r.myPow})</span>
+      <span style="font-weight:700">${r.win?'WIN':'LOSE'}</span>
+      <span>(${r.opPow}) ${r.oc.name} ${r.oc.emoji}</span>
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('battle-content').innerHTML=html;
+  switchTab('battle');
+
+  const ov=document.getElementById('battle-overlay'),rt=document.getElementById('battle-result'),rw=document.getElementById('battle-reward');
+  if(won){rt.textContent='🏆 VICTORY!';rt.style.color='var(--secondary)';rw.textContent='+100 🪙 +10 RP';sndSuccess()}
+  else{rt.textContent='💀 DEFEAT';rt.style.color='var(--error)';rw.textContent='+20 🪙 +2 RP';sndFail()}
+  ov.classList.remove('hidden');updateUI();
 }
 
-function sellCard(cardId) {
-  const card = state.collection.find(c => c.id == cardId);
-  if (!card || card.locked) { showToast('Card is locked!', 'error'); return; }
-  const price = SELL_PRICES[card.rarity];
-  state.coins += price;
-  state.collection = state.collection.filter(c => c.id != cardId);
-  showToast(`Sold for ${price} coins!`);
-  switchTab('collection');
-  updateUI();
+// ========== FUSION ==========
+function renderFusion(){
+  S.fusionSlots=[null,null,null];
+  const g=document.getElementById('fusion-grid');g.innerHTML='';
+  S.cards.filter(c=>!c.locked&&RARITIES.indexOf(c.rarity)<3).sort((a,b)=>b.power-a.power).forEach(c=>{
+    const t=mkTile(c,true);
+    t.onclick=()=>{sndClick();addToFusion(c,t)};
+    g.appendChild(t);
+  });
+  updateFusionUI();
+}
+function addToFusion(card,tile){
+  const firstRarity=S.fusionSlots.find(s=>s)?.rarity;
+  if(firstRarity&&card.rarity!==firstRarity){showToast('Must be same rarity!','error');return}
+  if(S.fusionSlots.includes(card))return;
+  const idx=S.fusionSlots.indexOf(null);
+  if(idx===-1)return;
+  S.fusionSlots[idx]=card;tile.classList.add('selected');
+  updateFusionUI();
+}
+function updateFusionUI(){
+  const slots=document.getElementById('fusion-slots');
+  slots.innerHTML='';
+  S.fusionSlots.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className=`fusion-slot ${c?'filled':''}`;
+    d.innerHTML=c?`<div style="text-align:center"><div style="font-size:20px">${c.emoji}</div><div style="font-size:9px">${c.name}</div></div>`:'+';
+    d.onclick=()=>{if(c){S.fusionSlots[i]=null;updateFusionUI();renderFusion()}};
+    slots.appendChild(d);
+  });
+  const filled=S.fusionSlots.filter(Boolean);
+  const canFuse=filled.length===3;
+  const resultEl=document.getElementById('fusion-result');
+  const costEl=document.getElementById('fusion-cost');
+  if(canFuse){
+    const next=RARITIES[RARITIES.indexOf(filled[0].rarity)+1];
+    resultEl.innerHTML=`<div style="font-size:20px;color:${R_COLORS[next]}">?</div><div style="font-size:9px;color:${R_COLORS[next]}">${next.toUpperCase()}</div>`;
+    costEl.textContent=`Cost: 🪙 ${FUSE_COST[filled[0].rarity]}`;
+  }else{resultEl.innerHTML='?';costEl.textContent='';}
+  document.getElementById('fuse-btn').disabled=!canFuse;
+}
+function fuseCards(){
+  const filled=S.fusionSlots.filter(Boolean);if(filled.length!==3)return;
+  const rarity=filled[0].rarity,cost=FUSE_COST[rarity];
+  if(S.coins<cost){showToast('Not enough coins!','error');return}
+  S.coins-=cost;
+  const next=RARITIES[RARITIES.indexOf(rarity)+1];
+  const avgSeed=filled.reduce((s,c)=>s+c.seed,0)/3;
+  const cat=filled[0].cat,idx=Math.floor(Math.random()*NAMES[cat].length);
+  const newCard={id:Date.now()+Math.random(),name:NAMES[cat][idx],cat,rarity:next,power:Math.round(100*R_MULT[next]*avgSeed),seed:avgSeed,emoji:EMOJI[cat][idx],lore:LORE[cat][idx],locked:false};
+  filled.forEach(c=>{S.cards=S.cards.filter(x=>x.id!==c.id)});
+  S.cards.push(newCard);S.achievements.fusions++;addBPXp(10);
+
+  const ov=document.getElementById('fusion-overlay'),rt=document.getElementById('fusion-result-text'),pt=document.getElementById('fusion-particles');
+  rt.innerHTML=`<div style="font-size:48px;margin-bottom:8px">${newCard.emoji}</div><div style="color:${R_COLORS[next]}">✨ ${newCard.name} ✨</div><div style="font-size:14px;margin-top:4px">⚡${newCard.power} · ${next.toUpperCase()}</div>`;
+  spawnParticles(pt,R_COLORS[next],20);sndLegendary();ov.classList.remove('hidden');
+  updateUI();renderFusion();
 }
 
-function toggleLock(cardId) {
-  const card = state.collection.find(c => c.id == cardId);
-  if (card) { card.locked = !card.locked; showCardDetail(card); }
-}
-
-// ============ MARKETPLACE ============
-const MARKET_LISTINGS = [
-  { name: 'Shadow Knight', emoji: '⚔️', rarity: 'diamond', power: 260, price: 5000, seller: 'DragonLord' },
-  { name: 'Phoenix Rising', emoji: '🦅', rarity: 'legendary', power: 410, price: 15000, seller: 'StarKnight' },
-  { name: 'Thunder Mage', emoji: '🧙', rarity: 'vip', power: 150, price: 1200, seller: 'PhoenixRay' },
-  { name: 'Crystal Golem', emoji: '💎', rarity: 'diamond', power: 240, price: 4500, seller: 'IceQueen' },
-  { name: 'Fire Nova', emoji: '🔥', rarity: 'vip', power: 145, price: 900, seller: 'StormBlade' },
+// ========== ACHIEVEMENTS ==========
+const ACHS=[
+  {id:'packs_10',icon:'📦',name:'Pack Opener',desc:'Open 10 packs',key:'packs_opened',target:10,reward:'🪙200'},
+  {id:'packs_50',icon:'📦',name:'Pack Addict',desc:'Open 50 packs',key:'packs_opened',target:50,reward:'💎20'},
+  {id:'leg_1',icon:'👑',name:'First Legend',desc:'Own 1 legendary',key:'legendaries',target:1,reward:'🪙500'},
+  {id:'leg_5',icon:'👑',name:'Legend Collector',desc:'Own 5 legendaries',key:'legendaries',target:5,reward:'💎50'},
+  {id:'bat_10',icon:'⚔️',name:'Fighter',desc:'Win 10 battles',key:'battles_won',target:10,reward:'🪙300'},
+  {id:'bat_50',icon:'⚔️',name:'Champion',desc:'Win 50 battles',key:'battles_won',target:50,reward:'💎100'},
+  {id:'upg_10',icon:'⬆️',name:'Upgrader',desc:'10 successful upgrades',key:'upgrades_ok',target:10,reward:'🪙500'},
+  {id:'sell_5',icon:'💰',name:'Merchant',desc:'Sell 5 cards',key:'cards_sold',target:5,reward:'🪙300'},
+  {id:'fuse_3',icon:'🔮',name:'Alchemist',desc:'Fuse 3 times',key:'fusions',target:3,reward:'🪙500'},
+  {id:'col_20',icon:'📚',name:'Collector',desc:'Own 20 cards',key:'_cards',target:20,reward:'💎20'},
 ];
-
-function renderMarket() {
-  const el = document.getElementById('market-listings');
-  el.innerHTML = '';
-  MARKET_LISTINGS.forEach(l => {
-    el.innerHTML += `
-      <div class="listing-card" onclick="showToast('Purchase coming soon!')">
-        <div class="listing-art" style="border: 2px solid ${RARITY_COLORS[l.rarity]}">${l.emoji}</div>
-        <div class="listing-info">
-          <div style="font-weight:600;">${l.name}</div>
-          <div style="font-size:12px; color:${RARITY_COLORS[l.rarity]};">${l.rarity.toUpperCase()} · ⚡${l.power}</div>
-          <div style="font-size:11px; color:var(--text2);">by ${l.seller}</div>
-        </div>
-        <div class="listing-price">🪙 ${l.price.toLocaleString()}</div>
-      </div>`;
+function renderAchievements(){
+  const el=document.getElementById('achievements-list');el.innerHTML='';
+  ACHS.forEach(a=>{
+    const prog=a.key==='_cards'?S.cards.length:(S.achievements[a.key]||0);
+    const done=prog>=a.target;const pct=Math.min(100,Math.round(prog/a.target*100));
+    el.innerHTML+=`<div class="achievement-card" style="${done?'border-left:3px solid var(--success)':''}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-info">
+        <div class="ach-name">${a.name} ${done?'✅':''}</div>
+        <div class="ach-desc">${a.desc} · Reward: ${a.reward}</div>
+        <div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%;background:${done?'var(--success)':'var(--primary)'}"></div></div>
+        <div style="font-size:10px;color:var(--text2);margin-top:2px">${prog}/${a.target}</div>
+      </div>
+    </div>`;
   });
 }
 
-function listCardForSale() { showToast('Select a card from your collection to list!'); }
-
-// ============ LEADERBOARD ============
-function showLeaderboard() {
-  const list = document.getElementById('leaderboard-list');
-  const players = [
-    { rank:4, name:'IceQueen', score:5200 }, { rank:5, name:'StormBlade', score:4800 },
-    { rank:6, name:'DarkRaven', score:3900 }, { rank:7, name:'MoonWolf', score:3100 },
-    { rank:8, name:'FireStar', score:2800 }, { rank:9, name:'SkyHunter', score:2400 },
-    { rank:10, name:'NightBlade', score:2100 }
-  ];
-  list.innerHTML = players.map(p => `
-    <div class="rank-row">
-      <div class="rank-num">${p.rank}</div>
-      <div class="rank-name">${p.name}</div>
-      <div class="rank-score">${p.score.toLocaleString()}</div>
-    </div>`).join('');
-
-  const totalPower = state.collection.reduce((s, c) => s + c.power, 0);
-  document.getElementById('my-rank').textContent = totalPower > 0 ? `#${Math.max(1, 50 - Math.floor(totalPower / 100))}` : '#--';
-
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-leaderboard').classList.add('active');
+// ========== BATTLE PASS ==========
+const BP_REWARDS=[
+  {f:'🪙100',p:'🪙200'},{f:'🪙150',p:'💎5'},{f:'',p:'🪙300'},{f:'🪙200',p:'🛡️'},{f:'📦',p:'💎10'},
+  {f:'🪙300',p:'🪙500'},{f:'',p:'🍀'},{f:'🪙400',p:'💎15'},{f:'🪙500',p:'✨Pack'},{f:'📦',p:'💎25'},
+  {f:'🪙600',p:'🪙1000'},{f:'',p:'💎30'},{f:'🪙800',p:'🛡️×3'},{f:'🪙1000',p:'💎50'},{f:'👑',p:'💎100'},
+];
+function renderBP(){
+  document.getElementById('bp-level').textContent=S.bpLevel;
+  document.getElementById('bp-xp').textContent=S.bpXp;
+  document.getElementById('bp-xp-fill').style.width=`${(S.bpXp/50)*100}%`;
+  const track=document.getElementById('bp-track');track.innerHTML='';
+  BP_REWARDS.forEach((r,i)=>{
+    const lvl=i+1,isCurrent=lvl===S.bpLevel,isPast=lvl<S.bpLevel;
+    track.innerHTML+=`<div class="bp-tier">
+      <div class="tier-num">Lv.${lvl}</div>
+      <div class="bp-reward free ${isPast?'claimed':''} ${isCurrent?'current':''}">${r.f||'—'}</div>
+      <div class="bp-reward premium ${isPast?'claimed':''} ${isCurrent?'current':''}">${r.p}</div>
+    </div>`;
+  });
 }
 
-// ============ INIT ============
-// Give starter cards
-for (let i = 0; i < 3; i++) state.collection.push(generateCard('standard'));
-updateUI();
+// ========== MARKETPLACE ==========
+const LISTINGS=[
+  {name:'Shadow Knight',emoji:'⚔️',rarity:'diamond',power:260,price:5000,seller:'DragonLord'},
+  {name:'Phoenix Rising',emoji:'🦅',rarity:'legendary',power:410,price:15000,seller:'StarKnight'},
+  {name:'Thunder Mage',emoji:'🧙',rarity:'vip',power:150,price:1200,seller:'PhoenixRay'},
+  {name:'Crystal Golem',emoji:'💎',rarity:'diamond',power:240,price:4500,seller:'IceQueen'},
+  {name:'Fire Nova',emoji:'🔥',rarity:'vip',power:145,price:900,seller:'StormBlade'},
+];
+function renderMarket(){
+  const el=document.getElementById('market-listings');el.innerHTML='';
+  LISTINGS.forEach(l=>{
+    el.innerHTML+=`<div class="listing-card" onclick="buyListing('${l.name}',${l.price})">
+      <div class="listing-art" style="border:2px solid ${R_COLORS[l.rarity]}">${l.emoji}</div>
+      <div class="listing-info">
+        <div style="font-weight:600;font-size:13px">${l.name}</div>
+        <div style="font-size:11px;color:${R_COLORS[l.rarity]}">${l.rarity.toUpperCase()} · ⚡${l.power}</div>
+        <div style="font-size:10px;color:var(--text2)">by ${l.seller}</div>
+      </div>
+      <div class="listing-price">🪙${l.price.toLocaleString()}</div>
+    </div>`;
+  });
+}
+function buyListing(name,price){
+  if(S.coins<price){showToast('Not enough coins!','error');return}
+  if(!confirm(`Buy ${name} for ${price} coins?`))return;
+  S.coins-=price;
+  const c=genCard('premium');c.name=name;
+  S.cards.push(c);sndCoin();showToast(`Bought ${name}!`);updateUI();
+}
+
+// ========== LEADERBOARD ==========
+function renderLeaderboard(){
+  const players=[{r:4,n:'IceQueen',s:5200},{r:5,n:'StormBlade',s:4800},{r:6,n:'DarkRaven',s:3900},{r:7,n:'MoonWolf',s:3100},{r:8,n:'FireStar',s:2800},{r:9,n:'SkyHunter',s:2400},{r:10,n:'NightBlade',s:2100}];
+  document.getElementById('lb-list').innerHTML=players.map(p=>`<div class="rank-row"><div class="rank-num">${p.r}</div><div style="flex:1">${p.n}</div><div style="color:var(--primary);font-weight:600">${p.s.toLocaleString()}</div></div>`).join('');
+}
+
+// ========== INIT ==========
+for(let i=0;i<5;i++)S.cards.push(genCard('standard'));
+updateUI();renderLeaderboard();
 </script>
 </body>
 </html>

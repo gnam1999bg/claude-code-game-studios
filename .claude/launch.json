@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pgn-backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d f:\\PGN_Solutions\\backend && npm run start:dev"],
+      "port": 3000
+    },
+    {
+      "name": "pgn-frontend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d f:\\PGN_Solutions\\frontend && npm run dev"],
+      "port": 5173
+    },
+    {
+      "name": "dhcd-backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd /d f:\\Dhcd\\backend && python -m uvicorn app.main:app --reload --port 8000"],
+      "port": 8000
+    },
+    {
+      "name": "firebase-functions",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "serve"],
+      "port": 5001
+    },
+    {
+      "name": "card-game-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "F:/Card_game"],
+      "port": 8080
+    }
+  ]
+}
